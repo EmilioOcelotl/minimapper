@@ -1917,6 +1917,16 @@ function presentar(id = 'A') {
   ventanasSalida[id] = window.open('?salida=' + id, 'minimapper-salida-' + id, 'popup,width=960,height=540');
 }
 
+// La salida se anuncia cada segundo por su window.opener, que sobrevive a recargar el editor;
+// la referencia de window.open() no. Sin esto, después de recargar el editor la salida se
+// quedaba con las lecturas (van por el canal) pero sin la silueta, la cámara ni la pantalla
+// prestadas: un Hydra con src(s0) en negro. Presentar lo arreglaba recargando la salida.
+function adoptarSalida(id, w) {
+  if (SALIDA || (id !== 'A' && id !== 'B') || !w || w === window) return;
+  const actual = ventanasSalida[id];
+  if (!actual || actual.closed) ventanasSalida[id] = w;
+}
+
 function notarSalida(m) {
   if (SALIDA || !m.ventana || !m.lienzo) return;
   salidas.set(m.ventana, { id: m.id === 'B' ? 'B' : 'A', visto: performance.now(), lienzo: m.lienzo, pantalla: m.pantalla });
@@ -2014,7 +2024,9 @@ function setMontajeHydra(calidad) {
 // noise() de Hydra pierde precisión en la GPU y la textura sale negra (lo enseñó
 // tools/dos-salidas). Hydra suma su dt después, en su propio cuadro: la diferencia entre
 // ventanas queda en unos ms. Límite: el feedback (src(o0)), Math.random(), mouse y el
-// audio no se sincronizan con el reloj.
+// audio no se sincronizan con el reloj. Tampoco un contador (`() => c += 0.01`): cada
+// ventana tiene el suyo, arranca cuando ejecuta el código y suma a sus fps. Con dos
+// proyectores se escribe con time: `() => time * 0.6`, `() => Math.floor(time / 2) % 4`.
 const RESOLUCION_HYDRA = { una: { w: 512, h: 512 }, normal: { w: 1024, h: 288 }, alta: { w: 2048, h: 576 } };
 let relojBase = Date.now();   // en el editor, al cargar; en la salida, el del editor
 
@@ -2451,6 +2463,9 @@ if (SALIDA) {
       lienzo: { w: window.width || innerWidth, h: window.height || innerHeight },
       // En pixeles físicos: un 1920×1080 al 150% de Windows le dice 1280×720 a la página.
       pantalla: { w: Math.round(screen.width * dpr), h: Math.round(screen.height * dpr) } });
+    // Al editor que la abrió: un editor recargado arranca sin ventanasSalida, y sin la
+    // referencia no puede prestar silueta, cámara ni pantalla (ver adoptarSalida).
+    try { window.opener?.adoptarSalida?.(SALIDA_ID, window); } catch (e) {}
   }, 1000);
 } else {
   setInterval(() => {
