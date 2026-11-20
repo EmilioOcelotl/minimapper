@@ -67,19 +67,6 @@ export const EQUIPOS = {
       nota: 'Los graves casi no salen de una laptop: prueben con las bocinas del salón antes del 20.',
     },
     {
-      id: 'bosque',
-      caso: 'Bosque → ciudad',
-      breve: '',
-      idea: 'Un paisaje sonoro de 60 s que pasa del bosque a la ciudad.',
-      usa: [],
-      lecturas: [],
-      receta: [
-        '+ Pista con el audio, sin señal (siempre) y bucle no. ▶ al empezar.',
-        'Si hay imagen, una escena de 60 s en mapear y reproducción ▶. Se arranca la escena y la pista al mismo tiempo.',
-      ],
-      nota: 'Lo que entregaron es el texto de un prompt: falta generar o grabar el audio y traerlo como archivo. Queda constancia: sin interacción.',
-    },
-    {
       id: 'video',
       caso: 'Video con sonido',
       breve: '',
