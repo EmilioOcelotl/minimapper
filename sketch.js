@@ -860,6 +860,24 @@ setInterval(seguirVideosPorSenal, 100);
 // `x` e `y` las publica el recuadro de la sección "interacción" (ver INTERACCIÓN, abajo).
 var sensor = { cercania: 0, cerca: 0, cara_x: 0, movimiento: 0, volumen: 0, x: 0, y: 0, mano: 0, mano_x: 0, mano_y: 0, presencia: 0 };
 let sensorUltimo = 0;
+
+// Los mismos nombres en inglés: sensor.proximity es sensor.cercania. Son getters sobre el
+// mismo objeto, no copias, y no enumerables: Object.keys(sensor) (los selectores de señal,
+// el indicador) sigue dando sólo los nombres en español, y la sesión guarda ésos. Con el
+// setter, una lectura que llegue en inglés se escribe en su nombre en español.
+const ALIAS_LECTURAS = {
+  proximity: 'cercania', near: 'cerca', face_x: 'cara_x', motion: 'movimiento',
+  volume: 'volumen', hand: 'mano', hand_x: 'mano_x', hand_y: 'mano_y',
+  hand2: 'mano2', hand2_x: 'mano2_x', hand2_y: 'mano2_y',
+  presence: 'presencia', silhouette_x: 'silueta_x',
+};
+for (const [en, es] of Object.entries(ALIAS_LECTURAS)) {
+  Object.defineProperty(sensor, en, {
+    get() { return this[es] ?? 0; },
+    set(v) { this[es] = v; },
+    enumerable: false,
+  });
+}
 const SENSOR_CANAL = 'minimapper-lecturas';
 let canalSensor = null;
 
@@ -871,8 +889,9 @@ function recibirLecturas(lecturas) {
   for (const [k, v] of Object.entries(lecturas)) {
     // Sólo nombres simples: el nombre termina dentro del HTML de los selectores.
     if (!/^[a-z_][a-z0-9_]*$/i.test(k) || typeof v !== 'number' || !isFinite(v)) continue;
-    if (!(k in sensor)) nuevas = true;
-    sensor[k] = Math.min(1, Math.max(0, v));
+    const clave = Object.hasOwn(ALIAS_LECTURAS, k) ? ALIAS_LECTURAS[k] : k;   // en inglés se guarda en español
+    if (!(clave in sensor)) nuevas = true;
+    sensor[clave] = Math.min(1, Math.max(0, v));
   }
   sensorUltimo = performance.now();
   // Una lectura nueva aparece en los selectores de señal de cada quad.
@@ -919,6 +938,13 @@ function rampa(nombre, subida = 1, bajada = subida) {
   const estado = rampasHydra[clave] || (rampasHydra[clave] = {});
   const meta = sensorVivo() ? (sensor[nombre] ?? 0) : 0;
   return pasoRampa(estado, meta, subida, bajada);
+}
+
+// En inglés, follow(): () => follow('proximity', 3). No es ramp(), que queda para las
+// secuencias en el tiempo de cc3-cine, ni smooth(), que ya es de p5 (el antialiasing) y de
+// los arreglos de Hydra ([0, 1].smooth()). Acepta los nombres en los dos idiomas.
+function follow(nombre, subida, bajada) {
+  return rampa(Object.hasOwn(ALIAS_LECTURAS, nombre) ? ALIAS_LECTURAS[nombre] : nombre, subida, bajada);
 }
 
 // Lo que sale del quad: los valores manuales o, si hay señal, el destino por la lectura,
@@ -1220,6 +1246,7 @@ function apagarManos() {
 var silueta = document.createElement('canvas');
 silueta.width = 320;
 silueta.height = 240;
+var silhouette = silueta;   // el mismo canvas, en inglés: s0.init({ src: silhouette })
 let siluetaCruda = null, siluetaN = 0, siluetaStream = null;
 
 function borrarSilueta() {
@@ -3283,7 +3310,7 @@ const P5_PREFIJO = (cdn) => `<!doctype html><html><head><meta charset="utf-8">
 <style>html,body{margin:0;overflow:hidden;background:#000}</style>
 <script>
 Object.defineProperty(window, 'sensor', { get: () => parent.sensor });
-window.rampa = (...a) => parent.rampa(...a);
+window.rampa = (...a) => parent.rampa(...a); window.follow = (...a) => parent.follow(...a);
 window.onerror = (msg, src, linea) => { frameElement && frameElement._p5Error && frameElement._p5Error(msg, linea); };
 </script>
 <script src="${cdn}"></script>

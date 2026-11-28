@@ -147,6 +147,8 @@ Las lecturas se usan en tres lugares:
 - **En el código de Hydra o p5:** `sensor.cercania`, `sensor.mano_x`, etc. `rampa('cerca', 3)`
   da la misma lectura suavizada, 3 s para subir y para bajar (`rampa('cerca', 0.5, 4)` sube en
   medio segundo y baja en cuatro). La silueta entra a Hydra con `s0.init({ src: silueta })`.
+  Todo tiene también su nombre en inglés: `sensor.proximity`, `sensor.hand_x`,
+  `follow('near', 3)`, `s0.init({ src: silhouette })`. Los dos sirven en el mismo código.
 - **En la sección escena por señal:** pasa a la siguiente escena cuando una lectura cruza un
   umbral.
 
