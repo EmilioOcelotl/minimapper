@@ -182,3 +182,14 @@ Todo se guarda solo en el navegador mientras trabajas, también la configuració
 - [Hydra](https://hydra.ojack.xyz/), Olivia Jack
 - [p5.js](https://p5js.org/), Processing Foundation
 - [MediaPipe](https://ai.google.dev/edge/mediapipe), Google
+
+## Licencia
+
+El código va con licencia [GNU AGPL 3.0 o posterior](LICENSE): puedes usarlo, estudiarlo,
+modificarlo y compartirlo, y lo que hagas a partir de él tiene que seguir abierto con la misma
+licencia, también si lo ofreces como página web. La documentación y las imágenes de `assets/`
+van con [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt): con crédito, y lo que se adapte, con la
+misma licencia. El detalle por archivo está en `REUSE.toml`.
+
+Hydra (AGPL-3.0), p5.js (LGPL-2.1) y MediaPipe (Apache-2.0) se cargan desde CDN, conservan sus
+propias licencias y no se incluyen en este repositorio.

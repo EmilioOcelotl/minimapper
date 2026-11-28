@@ -1,0 +1,15 @@
+# Qué licencia lleva cada archivo (https://reuse.software/spec-3.3/).
+# hydra-synth (AGPL-3.0), p5.js (LGPL-2.1) y MediaPipe (Apache-2.0) se cargan por CDN
+# y no se copian a este repositorio, así que no aparecen aquí.
+version = 1
+
+[[annotations]]
+path = ["**"]
+SPDX-FileCopyrightText = "2026 Emilio Ocelotl"
+SPDX-License-Identifier = "AGPL-3.0-or-later"
+
+[[annotations]]
+path = ["README.md", "assets/**"]
+precedence = "override"
+SPDX-FileCopyrightText = "2026 Emilio Ocelotl"
+SPDX-License-Identifier = "CC-BY-SA-4.0"
