@@ -12,7 +12,7 @@
 // Para forzar que todos reciban una versión nueva de los archivos, sube
 // CACHE_VERSION. El activate borra los cachés viejos.
 
-const CACHE_VERSION = 'minimapper-v41';
+const CACHE_VERSION = 'minimapper-v42';
 
 // Archivos locales que se precachean al instalar. Rutas relativas para que
 // funcione tanto en la raíz como en un subdirectorio (GitHub Pages: /minimapper/).
@@ -34,7 +34,7 @@ const APP_SHELL = [
 // cachea en runtime la primera vez que se piden.
 const CDN_ASSETS = [
   'https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.6.0/p5.min.js',
-  'https://unpkg.com/hydra-synth',
+  'https://unpkg.com/hydra-synth@1.4.0/dist/hydra-synth.js',
 ];
 
 self.addEventListener('install', (event) => {
