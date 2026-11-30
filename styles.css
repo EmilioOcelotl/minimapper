@@ -1409,3 +1409,28 @@ body.salida canvas {
   padding-left: 2px;
   padding-right: 2px;
 }
+
+/* --- Mudanza a minimapper.ocelotl.cc (sólo en github.io, sólo en modo edición) --- */
+#mudanza {
+  display: none;
+  position: fixed;
+  top: 12px;
+  left: 312px;
+  right: 52px;
+  z-index: 60;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: rgba(10, 10, 10, 0.92);
+  border: 1px solid rgba(255, 200, 64, 0.5);
+  border-radius: 6px;
+  color: white;
+  font-family: monospace;
+  font-size: 12px;
+}
+#mudanza span { flex: 1; }
+#mudanza strong, #mudanza a { color: #ffc840; }
+#mudanza button { margin-top: 0; white-space: nowrap; }
+#mudanza .cerrar { background: none; border: none; padding: 0 4px; font-size: 14px; }
+
+body.mudanza #ui.visible ~ #mudanza { display: flex; }

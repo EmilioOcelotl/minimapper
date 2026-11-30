@@ -219,6 +219,16 @@
 
   </div>
 
+  <!-- Mudanza: sólo en emilioocelotl.github.io y sólo en modo edición (va después de #ui
+       porque la regla de CSS que la muestra es #ui.visible ~ #mudanza) -->
+  <div id="mudanza" role="status">
+    <span>MiniMapper ahora vive en <strong>minimapper.ocelotl.cc</strong>. Puedes usar tus
+      sesiones anteriores en el nuevo sitio.</span>
+    <button onclick="saveSession()">↓ Guardar sesión</button>
+    <a href="https://minimapper.ocelotl.cc/" target="_blank" rel="noopener">Ir ↗</a>
+    <button class="cerrar" onclick="cerrarMudanza()" title="Cerrar">×</button>
+  </div>
+
   <!-- Con dos salidas: la letra de cada marco en el editor y, en la salida, en grande -->
   <div id="etiqueta-salida-A" class="etiqueta-salida" hidden>A</div>
   <div id="etiqueta-salida-B" class="etiqueta-salida" hidden>B</div>

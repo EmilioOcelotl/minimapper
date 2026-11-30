@@ -82,6 +82,19 @@ function closeWelcome() {
   }
 }
 
+// Mudanza (2026-11-30). El navegador guarda localStorage por origen: lo hecho en
+// github.io no aparece en minimapper.ocelotl.cc. En el origen viejo, una franja
+// ofrece llevarse la sesión. Se retira con github.io.
+const ORIGEN_VIEJO = location.hostname === 'emilioocelotl.github.io';
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (ORIGEN_VIEJO && !SALIDA) document.body.classList.add('mudanza');
+});
+
+function cerrarMudanza() {
+  document.body.classList.remove('mudanza');
+}
+
 document.addEventListener('keydown', (e) => {
   if (SALIDA) return;
   if (e.ctrlKey && e.shiftKey && e.key.toUpperCase() === 'H') toggleEditMode();
