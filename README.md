@@ -181,9 +181,15 @@ Todo se guarda solo en el navegador mientras trabajas, también la configuració
 
 ## Créditos
 
-- [Hydra](https://hydra.ojack.xyz/), Olivia Jack
-- [p5.js](https://p5js.org/), Processing Foundation
-- [MediaPipe](https://ai.google.dev/edge/mediapipe), Google
+MiniMapper se hizo con los grupos de dos laboratorios de [CENTRO](https://centro.edu.mx/).
+
+Usa:
+
+- [Hydra](https://hydra.ojack.xyz/), de Olivia Jack
+- [p5.js](https://p5js.org/), de la Processing Foundation
+- [MediaPipe](https://ai.google.dev/edge/mediapipe), de Google
+
+Proyecto asistido con Claude Code.
 
 ## Licencia
 
