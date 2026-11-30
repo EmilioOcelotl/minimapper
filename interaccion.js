@@ -85,7 +85,7 @@ export function crearLector ({ delegados = ['GPU', 'CPU'], umbral = 0.45 } = {})
       fileset = await vision.FilesetResolver.forVisionTasks(MP + '/wasm')
     } catch (e) {
       vision = null
-      throw new Error('no se pudo bajar el modelo. Hace falta internet la primera vez; después queda guardado en el navegador')
+      throw new Error(tr('aviso.modelo.red'))
     }
   }
 

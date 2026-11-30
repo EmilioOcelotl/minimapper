@@ -26,106 +26,102 @@
 <body>
 
   <!-- Lengüeta toggle siempre visible -->
-  <div id="toggle-btn" onclick="toggleEditMode()" title="Modo edición / presentación">
+  <div id="toggle-btn" onclick="toggleEditMode()" data-i18n-title="modo.title">
     <span id="toggle-icon">✦</span>
   </div>
   
-  <div id="hint">← da clic aquí para iniciar</div>
+  <div id="hint" data-i18n="hint"></div>
   
   <!-- Botón de información (solo visible en modo edición) -->
-  <div id="info-btn" onclick="openWelcome()" title="Instrucciones">
+  <div id="info-btn" onclick="openWelcome()" data-i18n-title="info.title">
     <span id="info-icon">?</span>
   </div>
 
   <!-- Modal de bienvenida / ayuda -->
   <div id="welcome">
     <div id="welcome-box">
-      <button class="close-welcome" onclick="closeWelcome()" title="Cerrar">×</button>
+      <button class="close-welcome" onclick="closeWelcome()" data-i18n-title="cerrar">×</button>
       <h2>MiniMapper</h2>
-      <p class="welcome-lead">Videomapping en el navegador: dibuja superficies, ajústalas sobre un objeto y ponles Hydra, video, imagen o cámara. Sin instalar nada.</p>
+      <p class="welcome-lead" data-i18n="bienvenida.lead"></p>
 
       <!-- Recursos: los del grupo (equipos.js, RECURSOS) se agregan arriba con ?equipos=<grupo> -->
       <ul class="welcome-recursos">
         <li id="welcome-curso" hidden></li>
-        <li><a href="https://hydra.ojack.xyz/api/" target="_blank" rel="noopener">Funciones de Hydra <span>hydra.ojack.xyz</span></a></li>
-        <li><a href="https://github.com/EmilioOcelotl/minimapper" target="_blank" rel="noopener">Código y notas <span>github</span></a></li>
+        <li><a href="https://hydra.ojack.xyz/api/" target="_blank" rel="noopener"><b data-i18n="bienvenida.hydra"></b> <span>hydra.ojack.xyz</span></a></li>
+        <li><a href="https://github.com/EmilioOcelotl/minimapper" target="_blank" rel="noopener"><b data-i18n="bienvenida.codigo"></b> <span>github</span></a></li>
       </ul>
 
       <details id="welcome-ayuda">
-        <summary>Instrucciones</summary>
-        <p><strong>Quads:</strong> + Quad y arrastra en el lienzo. + Libre coloca vértices con clic y cierra con doble clic. ESC cancela</p>
-        <p><strong>Mapear:</strong> arrastra los puntos. Las esquinas (rojo) van sobre la superficie; los intermedios (amarillo) curvan los bordes. M + clic mueve la superficie entera</p>
-        <p><strong>Rejilla:</strong> toda superficie nace con una rejilla. Si se ve recta sobre el muro, la textura también lo estará. Después cambia la fuente</p>
-        <p><strong>Fuente:</strong> Rejilla, Hydra, Video, Imagen, Cámara, Pantalla o Carrusel. Cada superficie con Hydra tiene su editor y su salida (o0–o3): CTRL+Enter o ▶ para ejecutar</p>
-        <p><strong>Pantalla:</strong> proyecta otra pestaña o aplicación, por ejemplo YouTube. Hay que volver a elegirla al recargar</p>
-        <p><strong>Presentar:</strong> abre la salida en otra ventana. Llévala al proyector y dale doble clic para pantalla completa. Sigue lo que hagas en el editor</p>
-        <p><strong>Interacción:</strong> mouse, cámara, manos, silueta y mic dan lecturas de 0 a 1. Elígelas como señal de una superficie o de una pista de sonido, o léelas en Hydra con <code>sensor.cercania</code> o <code>rampa('cercania', 2)</code></p>
-        <p><strong>Atajos:</strong> CTRL + SHIFT + H muestra u oculta el panel · ESC silencia o cancela · CTRL + Z deshace</p>
-        <p><strong>Guardar:</strong> todo se guarda solo en este navegador; los videos y archivos locales se vuelven a cargar al abrir. "Guardar sesión" descarga un <code>.json</code> para llevarlo a otra computadora; "Cargar sesión" lo abre y <em>reemplaza</em> lo que hay</p>
+        <summary data-i18n="bienvenida.ayuda"></summary>
+        <p data-i18n="ayuda.quads"></p>
+        <p data-i18n="ayuda.mapear"></p>
+        <p data-i18n="ayuda.rejilla"></p>
+        <p data-i18n="ayuda.fuente"></p>
+        <p data-i18n="ayuda.pantalla"></p>
+        <p data-i18n="ayuda.presentar"></p>
+        <p data-i18n="ayuda.interaccion"></p>
+        <p data-i18n="ayuda.atajos"></p>
+        <p data-i18n="ayuda.guardar"></p>
       </details>
 
-      <p class="welcome-nota">Funciona mejor en Chrome.</p>
-      <button id="welcome-start" onclick="closeWelcome()">Comenzar →</button>
+      <p class="welcome-nota" data-i18n="bienvenida.navegador"></p>
+      <button id="welcome-start" onclick="closeWelcome()" data-i18n="bienvenida.comenzar"></button>
     </div>
   </div>
 
   <!-- Aviso de contexto WebGL perdido (típicamente al conectar un proyector) -->
   <div id="glcrash">
     <div id="glcrash-box">
-      <h2>Se perdió el contexto gráfico</h2>
-      <p>El navegador liberó la tarjeta de video y el render se detuvo. Suele pasar
-      <strong>al conectar o desconectar un proyector</strong>, o cuando el sistema cambia de GPU.</p>
-      <p>Tu trabajo está guardado: al recargar vuelven las superficies y el código de Hydra.</p>
-      <p class="glcrash-tip">Para evitarlo: conecta el proyector <em>antes</em> de abrir el navegador
-      y no cambies la configuración de pantallas con MiniMapper abierto.</p>
-      <button id="glcrash-reload" onclick="location.reload()">Recargar →</button>
+      <h2 data-i18n="glcrash.titulo"></h2>
+      <p data-i18n="glcrash.que"></p>
+      <p data-i18n="glcrash.guardado"></p>
+      <p class="glcrash-tip" data-i18n="glcrash.evitar"></p>
+      <button id="glcrash-reload" onclick="location.reload()" data-i18n="glcrash.recargar"></button>
     </div>
   </div>
 
   <div id="ui">
-  <button id="panel-collapse" onclick="togglePanelCollapse()" title="Colapsar panel">‹</button>
+  <button id="panel-collapse" onclick="togglePanelCollapse()" data-i18n-title="panel.colapsar">‹</button>
 
     <div class="panel-section">
       <!-- Uno o dos botones según el montaje (renderMontaje): un clic abre una ventana. -->
       <div id="presentar-botones">
-        <button class="wide-btn" onclick="presentar('A')"
-          title="Abre la salida en otra ventana: llévala al proyector y dale doble clic para pantalla completa. Sigue lo que hagas aquí.">
-          <span class="wide-icon">▭</span>Presentar
+        <button class="wide-btn" onclick="presentar('A')" data-i18n-title="presentar.title">
+          <span class="wide-icon">▭</span><span data-i18n="presentar"></span>
         </button>
       </div>
-      <div id="salida-estado">salida cerrada</div>
+      <div id="salida-estado" data-i18n="salida.cerrada"></div>
     </div>
 
     <!-- Pestañas: Presentar queda arriba y la sesión abajo, fuera de ellas (ver mostrarPestana). -->
     <div id="pestanas" role="tablist">
-      <button role="tab" data-pestana="mapear" onclick="mostrarPestana('mapear')">mapear</button>
+      <button role="tab" data-pestana="mapear" onclick="mostrarPestana('mapear')" data-i18n="pestana.mapear"></button>
       <button role="tab" data-pestana="interaccion" onclick="mostrarPestana('interaccion')"
-        title="Mouse y cámara como lecturas para las superficies y para Hydra">interacción</button>
+        data-i18n="pestana.interaccion" data-i18n-title="pestana.interaccion.title"></button>
       <button role="tab" data-pestana="salidas" onclick="mostrarPestana('salidas')"
-        title="Uno o dos proyectores y la resolución de cada uno">salidas</button>
+        data-i18n="pestana.salidas" data-i18n-title="pestana.salidas.title"></button>
     </div>
 
     <div class="pestana" data-pestana="mapear" role="tabpanel">
     <div class="panel-section superficies">
-      <div class="section-label">superficies</div>
+      <div class="section-label" data-i18n="superficies"></div>
       <div class="section-actions">
-        <button id="add-quad-btn" onclick="startDrawingQuad()">+ Quad</button>
-        <button id="add-freeform-btn" onclick="startDrawingFreeform()">+ Libre</button>
+        <button id="add-quad-btn" onclick="startDrawingQuad()" data-i18n="quad.nuevo"></button>
+        <button id="add-freeform-btn" onclick="startDrawingFreeform()" data-i18n="libre.nuevo"></button>
       </div>
       <div id="quad-list"></div>
     </div>
 
     <div class="panel-section">
-      <div class="section-label">escenas</div>
+      <div class="section-label" data-i18n="escenas"></div>
       <div id="scenes-strip"></div>
       <div class="playback-controls">
-        <button id="pbtn-once"   class="playback-btn" onclick="setPlaybackMode('once')"   title="reproducir una vez">▶</button>
-        <button id="pbtn-loop"   class="playback-btn" onclick="setPlaybackMode('loop')"   title="loop">⟳</button>
-        <button id="pbtn-random" class="playback-btn" onclick="setPlaybackMode('random')" title="aleatoria">⇄</button>
+        <button id="pbtn-once"   class="playback-btn" onclick="setPlaybackMode('once')"   data-i18n-title="reproducir.una">▶</button>
+        <button id="pbtn-loop"   class="playback-btn" onclick="setPlaybackMode('loop')"   data-i18n-title="reproducir.loop">⟳</button>
+        <button id="pbtn-random" class="playback-btn" onclick="setPlaybackMode('random')" data-i18n-title="reproducir.azar">⇄</button>
       </div>
-      <button class="wide-btn" onclick="deleteAllScenes()"
-        title="Deja sólo la escena actual y elimina las demás">
-        <span class="wide-icon">✕</span>Borrar las demás escenas
+      <button class="wide-btn" onclick="deleteAllScenes()" data-i18n-title="escenas.borrar.title">
+        <span class="wide-icon">✕</span><span data-i18n="escenas.borrar"></span>
       </button>
     </div>
 
@@ -134,50 +130,49 @@
     <div class="pestana" data-pestana="interaccion" role="tabpanel">
     <!-- Sólo con ?equipos=<grupo> (o si ya se abrió así): ver equipos.js -->
     <div class="panel-section" id="equipos" hidden>
-      <div class="section-label">equipos</div>
+      <div class="section-label" data-i18n="equipos"></div>
       <div id="equipos-cuerpo"></div>
     </div>
 
     <div class="panel-section interaccion">
-      <div class="section-label">fuentes</div>
+      <div class="section-label" data-i18n="fuentes"></div>
       <div class="section-actions">
         <button id="sensor-mouse-btn" onclick="toggleMouseSensor()"
-          title="Un recuadro: arrastra dentro y publica x e y, de 0 a 1. Elígelas como señal de un quad o léelas en Hydra con sensor.x">mouse</button>
+          data-i18n="fuente.mouse" data-i18n-title="fuente.mouse.title"></button>
         <button id="sensor-camara-btn" onclick="toggleCamaraSensor()"
-          title="Detecta la cara más grande y publica cercania, cerca, cara_x y movimiento. Nada se graba ni sale de esta computadora">cámara</button>
+          data-i18n="fuente.camara" data-i18n-title="fuente.camara.title"></button>
         <button id="sensor-manos-btn" onclick="toggleManosSensor()"
-          title="Con la misma cámara, busca hasta dos manos y publica mano, mano_x, mano_y (y mano2…), de 0 a 1. La imagen de la cámara no se proyecta">manos</button>
+          data-i18n="fuente.manos" data-i18n-title="fuente.manos.title"></button>
         <button id="sensor-silueta-btn" onclick="toggleSiluetaSensor()"
-          title="Con la misma cámara, separa a la persona del fondo. Publica presencia y silueta_x, y la máscara se lee en Hydra con s0.init({ src: silueta })">silueta</button>
+          data-i18n="fuente.silueta" data-i18n-title="fuente.silueta.title"></button>
         <button id="sensor-mic-btn" class="mic-btn" onclick="toggleMic()"
-          title="El micrófono publica volumen, de 0 a 1. Es el mismo que avanza el carrusel con el aplauso">mic</button>
+          data-i18n="fuente.mic" data-i18n-title="fuente.mic.title"></button>
       </div>
       <div id="sensor-xy" hidden><i></i></div>
       <div id="sensor-camara" hidden>
-        <canvas id="sensor-vista" width="160" height="120" aria-label="Lo que ve la cámara"></canvas>
-        <label class="sensor-ajuste" title="La cercanía a partir de la cual cerca vale 1. Se recuerda en esta computadora"><span class="sensitivity-label">umbral</span>
+        <canvas id="sensor-vista" width="160" height="120" data-i18n-aria="camara.vista"></canvas>
+        <label class="sensor-ajuste" data-i18n-title="umbral.title"><span class="sensitivity-label" data-i18n="umbral"></span>
           <input id="sensor-umbral" type="range" min="0.05" max="0.95" step="0.01" value="0.45"><output id="sensor-umbral-valor"></output></label>
       </div>
       <div id="sensor-mic" hidden>
         <div id="sensor-medidor"><i></i></div>
-        <label class="sensor-ajuste" title="Cuánto hay que hacer ruido para llegar a 1"><span class="sensitivity-label">ganancia</span>
+        <label class="sensor-ajuste" data-i18n-title="ganancia.title"><span class="sensitivity-label" data-i18n="ganancia"></span>
           <input id="sensor-ganancia" type="range" min="1" max="60" step="1" value="12"></label>
       </div>
       <div id="sensor-nota"></div>
-      <div id="senal-estado" title="Las lecturas que llegan: elígelas como señal de un quad o de una pista, o léelas en Hydra con sensor.nombre o rampa('nombre', segundos)">señal · enciende el mouse, la cámara o el mic</div>
+      <div id="senal-estado" data-i18n-title="senal.estado.title" data-i18n="senal.estado.apagado"></div>
     </div>
 
     <div class="panel-section">
-      <div class="section-label">escena por señal</div>
+      <div class="section-label" data-i18n="escena.senal"></div>
       <!-- Lo dibuja renderEscenaSenal() -->
       <div id="escena-senal"></div>
     </div>
 
     <div class="panel-section">
-      <div class="section-label">sonido</div>
-      <button class="wide-btn" onclick="agregarPista()"
-        title="Un archivo de audio o un enlace. Suena desde esta ventana, no desde la salida">
-        <span class="wide-icon">+</span>Pista
+      <div class="section-label" data-i18n="sonido"></div>
+      <button class="wide-btn" onclick="agregarPista()" data-i18n-title="pista.nueva.title">
+        <span class="wide-icon">+</span><span data-i18n="pista.nueva"></span>
       </button>
       <!-- Lo dibuja renderPistas() -->
       <div id="pistas"></div>
@@ -187,33 +182,26 @@
 
     <div class="pestana" data-pestana="salidas" role="tabpanel">
     <div class="panel-section">
-      <div class="section-label">proyectores</div>
+      <div class="section-label" data-i18n="proyectores"></div>
       <div class="section-actions">
-        <button id="montaje-1" onclick="setMontajeN(1)">1 salida</button>
-        <button id="montaje-2" onclick="setMontajeN(2)" title="Un lienzo continuo en dos proyectores, lado a lado: A a la izquierda, B a la derecha">2 salidas</button>
+        <button id="montaje-1" onclick="setMontajeN(1)" data-i18n="montaje.una"></button>
+        <button id="montaje-2" onclick="setMontajeN(2)" data-i18n="montaje.dos" data-i18n-title="montaje.dos.title"></button>
       </div>
       <div id="montaje-res"></div>
-      <p class="montaje-nota">Con dos salidas, el lienzo es el de los dos proyectores juntos, y cada
-        uno muestra su parte. Presentar abre A y B por separado: lleva cada ventana a su
-        proyector y dale doble clic. Lo que ya estaba queda en el centro, sobre la costura.</p>
-      <p class="montaje-nota">La resolución es la del proyector. Si la pantalla de una salida no
-        coincide, su línea de arriba se pone en ámbar: la imagen se escala.</p>
+      <p class="montaje-nota" data-i18n="montaje.nota.dos"></p>
+      <p class="montaje-nota" data-i18n="montaje.nota.res"></p>
       <!-- Color por ventana y patrones de prueba (renderMontaje) -->
       <div id="montaje-color"></div>
-      <p class="montaje-nota">Para igualar dos proyectores: pon el gris en las dos salidas y
-        mueve la que se vea distinta hasta que no se note la costura. La temperatura corrige
-        una lámpara más amarilla o más azul.</p>
+      <p class="montaje-nota" data-i18n="montaje.nota.color"></p>
     </div>
     </div>
 
     <div class="panel-section session-section">
-      <button class="wide-btn" onclick="saveSession()"
-        title="Descarga un archivo .json con todas las escenas, superficies y código">
-        <span class="wide-icon">↓</span>Guardar sesión
+      <button class="wide-btn" onclick="saveSession()" data-i18n-title="sesion.guardar.title">
+        <span class="wide-icon">↓</span><span data-i18n="sesion.guardar"></span>
       </button>
-      <button class="wide-btn" onclick="loadSession()"
-        title="Abre un archivo .json guardado antes y reemplaza el trabajo actual">
-        <span class="wide-icon">↑</span>Cargar sesión
+      <button class="wide-btn" onclick="loadSession()" data-i18n-title="sesion.cargar.title">
+        <span class="wide-icon">↑</span><span data-i18n="sesion.cargar"></span>
       </button>
     </div>
 
@@ -250,6 +238,8 @@
   <!-- Canvas de Hydra (oculto) -->
   <canvas id="myCanvas" width="512px" height="512px"></canvas>
 
+  <!-- Textos de la interfaz: antes de sketch.js, que llama tr() al dibujar -->
+  <script src="i18n.js"></script>
   <script src="sketch.js"></script>
 
   <!-- Service Worker: caché offline. Solo se registra servido por http(s);

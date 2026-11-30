@@ -277,7 +277,7 @@ function loadSession() {
       try {
         applySession(JSON.parse(ev.target.result));
       } catch (err) {
-        alert("Archivo de sesión inválido.");
+        alert(tr('sesion.invalida'));
       }
     };
     reader.readAsText(file);
@@ -986,8 +986,8 @@ setInterval(() => {
   const vivo = sensorVivo();
   el.classList.toggle('vivo', vivo);
   el.textContent = vivo
-    ? 'señal · ' + claves.map(k => `${k} ${sensor[k].toFixed(2)}`).join(' · ')
-    : (sensorUltimo ? 'señal · ninguna' : 'señal · enciende el mouse, la cámara o el mic');
+    ? tr('senal.estado.vivo', { lecturas: claves.map(k => `${k} ${sensor[k].toFixed(2)}`).join(' · ') })
+    : tr(sensorUltimo ? 'senal.estado.ninguna' : 'senal.estado.apagado');
   quads.forEach((q, i) => {
     const out = document.getElementById(`color-rampa-${i}`);
     if (out && q.color && q.color.senal) out.textContent = (q.color.rampa ?? 0).toFixed(2);
@@ -1130,7 +1130,7 @@ async function encenderCara() {
   const btn = document.getElementById('sensor-camara-btn');
   btn.disabled = true;
   try {
-    avisarCamara('cargando el detector de caras…');
+    avisarCamara(tr('aviso.caras.cargando'));
     await interaccion.lector.cargar();
     if (!interaccion.camara) return;
     interaccion.lector.conCara = true;
@@ -1139,7 +1139,7 @@ async function encenderCara() {
     avisarCamara('');
   } catch (e) {
     console.error(e);
-    avisarCamara('no se pudo: ' + (e.message || e), true);
+    avisarCamara(tr('aviso.no.se.pudo', { error: e.message || e }), true);
   } finally {
     btn.disabled = false;
   }
@@ -1159,7 +1159,7 @@ async function abrirCamaraSensor(conCara) {
   btn.disabled = true;
   try {
     if (!interaccion.lector) {
-      avisarCamara('cargando el detector… la primera vez tarda unos segundos');
+      avisarCamara(tr('aviso.detector.cargando'));
       const { crearLector } = await import('./interaccion.js');
       interaccion.lector = crearLector({ delegados: ['CPU'] });
       interaccion.lector.umbral = parseFloat(document.getElementById('sensor-umbral').value);
@@ -1168,9 +1168,9 @@ async function abrirCamaraSensor(conCara) {
         if (mascara && interaccion.silueta) pintarSilueta(mascara);
         publicarLecturas(lecturas);
       };
-      interaccion.lector.alCambiarDelegado = (cual, delegado) => avisarCamara(`${cual} · en la ${delegado}: la GPU iba más lenta`);
+      interaccion.lector.alCambiarDelegado = (cual, delegado) => avisarCamara(tr('aviso.delegado', { fuente: tr('fuente.' + cual), delegado }));
     }
-    avisarCamara('esperando el permiso de la cámara…');
+    avisarCamara(tr('aviso.camara.permiso'));
     const video = document.createElement('video');
     video.muted = true;
     video.playsInline = true;
@@ -1191,8 +1191,8 @@ async function abrirCamaraSensor(conCara) {
     console.error(e);
     detenerCamaraSensor();
     const negado = e && e.name === 'NotAllowedError';
-    avisarCamara(negado ? 'sin permiso para la cámara (sirve la página por http://localhost o https://)'
-                        : 'no se pudo: ' + (e.message || e), true);
+    avisarCamara(negado ? tr('aviso.camara.negada')
+                        : tr('aviso.no.se.pudo', { error: e.message || e }), true);
   } finally {
     btn.disabled = false;
   }
@@ -1224,13 +1224,13 @@ async function toggleManosSensor() {
   if (!interaccion.camara) return;
   btn.disabled = true;
   try {
-    avisarCamara('cargando el modelo de manos…');
+    avisarCamara(tr('aviso.manos.cargando'));
     const delegado = await interaccion.lector.cargarManos();
     if (!interaccion.camara) return;
     interaccion.lector.conManos = true;
     interaccion.manos = true;
     btn.classList.add('active');
-    avisarCamara(`manos · ${delegado === 'GPU' ? 'en la GPU' : 'en la CPU'}`);
+    avisarCamara(tr(delegado === 'GPU' ? 'aviso.en.gpu' : 'aviso.en.cpu', { fuente: tr('fuente.manos') }));
   } catch (e) {
     console.error(e);
     avisarCamara(e.message || String(e), true);
@@ -1298,14 +1298,14 @@ async function toggleSiluetaSensor() {
   if (!interaccion.camara) return;
   btn.disabled = true;
   try {
-    avisarCamara('cargando el modelo de silueta…');
+    avisarCamara(tr('aviso.silueta.cargando'));
     const delegado = await interaccion.lector.cargarSilueta();
     if (!interaccion.camara) return;
     interaccion.lector.conSilueta = true;
     interaccion.silueta = true;
     if (!siluetaStream && silueta.captureStream) siluetaStream = silueta.captureStream(INTERACCION_HZ);
     btn.classList.add('active');
-    avisarCamara(`silueta · ${delegado === 'GPU' ? 'en la GPU' : 'en la CPU'}`);
+    avisarCamara(tr(delegado === 'GPU' ? 'aviso.en.gpu' : 'aviso.en.cpu', { fuente: tr('fuente.silueta') }));
   } catch (e) {
     console.error(e);
     avisarCamara(e.message || String(e), true);
@@ -1432,17 +1432,17 @@ function renderEscenaSenal() {
   if (!el || SALIDA) return;
   const k = escenaSenal.senal;
   el.innerHTML = `<div class="quad-color">
-      <label>señal<select onchange="setEscenaSenal('senal', this.value)">
-        <option value="" ${!k ? 'selected' : ''}>ninguna</option>
+      <label>${tr('senal')}<select onchange="setEscenaSenal('senal', this.value)">
+        <option value="" ${!k ? 'selected' : ''}>${tr('escena.senal.ninguna')}</option>
         ${[...new Set([...Object.keys(sensor), ...(k ? [k] : [])])].map(n =>
           `<option value="${n}" ${k === n ? 'selected' : ''}>${n}</option>`).join('')}
       </select><output id="escena-senal-valor"></output></label>
-      ${k ? `<label>umbral<input type="range" min="0.05" max="0.95" step="0.01" value="${escenaSenal.umbral}"
+      ${k ? `<label>${tr('umbral')}<input type="range" min="0.05" max="0.95" step="0.01" value="${escenaSenal.umbral}"
         oninput="setEscenaSenal('umbral', this.value)" onchange="saveToLocalStorage()"><output id="escena-senal-umbral">${escenaSenal.umbral.toFixed(2)}</output></label>` : ''}
     </div>
     <p class="montaje-nota">${k
-      ? `Cuando ${k} pasa del umbral, va a la siguiente escena. Espera ${ESCENA_ESPERA / 1000} s antes de poder cambiar otra vez.`
-      : 'Una lectura que pasa un umbral cambia de escena. Hacen falta dos escenas o más.'}</p>`;
+      ? tr('escena.senal.nota', { senal: k, s: ESCENA_ESPERA / 1000 })
+      : tr('escena.senal.vacia')}</p>`;
 }
 
 function setEscenaSenal(campo, valor) {
@@ -1544,7 +1544,7 @@ function prepararAudioPista(p, src) {
   el.volume = 0;
   el.preservesPitch = false;
   el.mozPreservesPitch = false;
-  el.onerror = () => { p.nota = { text: 'No se pudo abrir el audio. Revisa el enlace o usa Archivo.', ok: false }; p.sonando = false; renderPistas(); };
+  el.onerror = () => { p.nota = { text: tr('pista.error.abrir'), ok: false }; p.sonando = false; renderPistas(); };
   el.onended = () => { p.sonando = false; renderPistas(); };
   el.src = src;
   p.el = el;
@@ -1593,7 +1593,7 @@ function cargarEnlacePista(i, raw) {
   if (!res.ok) p.nota = { text: res.note, ok: false };
   else if (!res.url) return;
   else if (res.url.startsWith('http://') && location.protocol === 'https:') {
-    p.nota = { text: 'El navegador bloquea un archivo http dentro de una página https. Busca la versión https o usa Archivo.', ok: false };
+    p.nota = { text: tr('enlace.http'), ok: false };
   } else {
     p.nota = res.note ? { text: res.note, ok: true } : null;
     if (p.local) { URL.revokeObjectURL(p.local); p.local = null; }
@@ -1608,7 +1608,7 @@ function cargarEnlacePista(i, raw) {
 function tocarPista(i) {
   const p = pistas[i];
   if (!p) return;
-  if (!p.el) { p.nota = { text: p.nombre && !p.url ? `Vuelve a cargar ${p.nombre} con Archivo: un archivo local no se guarda.` : 'Primero carga un archivo o pega un enlace.', ok: false }; renderPistas(); return; }
+  if (!p.el) { p.nota = { text: p.nombre && !p.url ? tr('pista.error.local', { nombre: p.nombre }) : tr('pista.error.vacia'), ok: false }; renderPistas(); return; }
   if (p.sonando) {
     p.el.pause();
     p.el.currentTime = 0;
@@ -1621,7 +1621,7 @@ function tocarPista(i) {
   p.el.volume = 0;
   p.el.playbackRate = 1;
   p.el.play().then(() => { p.sonando = true; p.nota = null; renderPistas(); })
-    .catch(e => { p.nota = { text: 'El navegador no la dejó sonar: ' + (e.message || e.name), ok: false }; renderPistas(); });
+    .catch(e => { p.nota = { text: tr('pista.error.sonar', { error: e.message || e.name }), ok: false }; renderPistas(); });
 }
 
 function setPista(i, campo, valor) {
@@ -1688,37 +1688,37 @@ function renderPistas() {
     return `<div class="quad-item pista${p.sonando ? ' sonando' : ''}">
       <span class="quad-label" title="${esc(p.nombre)}">${esc(p.nombre)}</span>
       <div class="quad-controls">
-        <button onclick="tocarPista(${i})" title="${p.sonando ? 'Parar y volver al principio' : 'Sonar'}">${p.sonando ? '■' : '▶'}</button>
-        <button onclick="cargarArchivoPista(${i})">Archivo</button>
+        <button onclick="tocarPista(${i})" title="${tr(p.sonando ? 'pista.parar' : 'pista.sonar')}">${p.sonando ? '■' : '▶'}</button>
+        <button onclick="cargarArchivoPista(${i})">${tr('archivo')}</button>
         <button onclick="quitarPista(${i})">✕</button>
       </div>
       <div class="quad-url-row">
-        <input type="text" class="quad-url-input" value="${esc(p.url)}" placeholder="o pega el enlace"
+        <input type="text" class="quad-url-input" value="${esc(p.url)}" placeholder="${tr('pista.enlace')}"
           onkeydown="if(event.key==='Enter')cargarEnlacePista(${i},this.value)">
-        <button onclick="cargarEnlacePista(${i},this.parentElement.querySelector('input').value)">URL</button>
+        <button onclick="cargarEnlacePista(${i},this.parentElement.querySelector('input').value)">${tr('enlace.url')}</button>
       </div>
       ${p.nota ? `<div class="quad-url-note ${p.nota.ok ? 'status-ok' : 'status-error'}">${esc(p.nota.text)}</div>` : ''}
       <div class="quad-color">
-        <label title="${porVelocidad(p) ? 'El volumen fijo: la lectura mueve la velocidad' : 'El máximo: con señal, la lectura decide cuánto de este volumen suena'}">volumen<input type="range" min="0" max="1" step="0.01" value="${p.volumen}"
+        <label title="${tr(porVelocidad(p) ? 'pista.volumen.fijo' : 'pista.volumen.maximo')}">${tr('pista.volumen')}<input type="range" min="0" max="1" step="0.01" value="${p.volumen}"
           oninput="setPista(${i},'volumen',this.value)" onchange="saveToLocalStorage()"><output id="pista-volumen-${i}">${p.volumen.toFixed(2)}</output></label>
-        <label>señal<select onchange="setPista(${i},'senal',this.value)">
-          <option value="" ${!k ? 'selected' : ''}>siempre</option>
+        <label>${tr('senal')}<select onchange="setPista(${i},'senal',this.value)">
+          <option value="" ${!k ? 'selected' : ''}>${tr('pista.siempre')}</option>
           ${[...new Set([...Object.keys(sensor), ...(k ? [k] : [])])].map(n =>
             `<option value="${n}" ${k === n ? 'selected' : ''}>${n}</option>`).join('')}
-        </select><output id="pista-nivel-${i}" title="lo que suena ahora">—</output></label>
-        ${k ? `<label title="Qué sigue a la lectura: el volumen, o la velocidad (y con ella el tono) con el volumen fijo">mueve<select onchange="setPista(${i},'mueve',this.value)">
-          <option value="volumen" ${p.mueve !== 'velocidad' ? 'selected' : ''}>volumen</option>
-          <option value="velocidad" ${p.mueve === 'velocidad' ? 'selected' : ''}>velocidad</option>
+        </select><output id="pista-nivel-${i}" title="${tr('pista.ahora')}">—</output></label>
+        ${k ? `<label title="${tr('pista.mueve.title')}">${tr('pista.mueve')}<select onchange="setPista(${i},'mueve',this.value)">
+          <option value="volumen" ${p.mueve !== 'velocidad' ? 'selected' : ''}>${tr('pista.mueve.volumen')}</option>
+          <option value="velocidad" ${p.mueve === 'velocidad' ? 'selected' : ''}>${tr('pista.mueve.velocidad')}</option>
         </select><span></span></label>
-        ${p.mueve === 'velocidad' ? Object.entries(PISTA_VELOCIDAD).map(([c, [a, b]]) => `<label title="${c === 'lenta' ? 'La velocidad con la lectura en 0. 1 = normal' : 'La velocidad con la lectura en 1. 1 = normal'}">${c}<input type="range" min="${a}" max="${b}" step="0.05" value="${p[c]}"
+        ${p.mueve === 'velocidad' ? Object.entries(PISTA_VELOCIDAD).map(([c, [a, b]]) => `<label title="${tr('pista.' + c + '.title')}">${tr('pista.' + c)}<input type="range" min="${a}" max="${b}" step="0.05" value="${p[c]}"
           oninput="setPista(${i},'${c}',this.value)" onchange="saveToLocalStorage()"><output id="pista-${c}-${i}">×${p[c].toFixed(2)}</output></label>`).join('') : ''}
-        <label>invertir<button class="${p.invertir ? 'activo' : ''}" onclick="setPista(${i},'invertir')">${p.invertir ? 'sí' : 'no'}</button><span></span></label>
-        ${RAMPA_CAMPOS.map(c => `<label title="${p.mueve === 'velocidad' ? (c === 'subida' ? 'Segundos para ir de lenta a rápida' : 'Segundos para volver a lenta') : (c === 'subida' ? 'Segundos para subir del silencio al volumen' : 'Segundos para volver al silencio')}. 0 = de golpe">${c}<input type="range" min="0" max="10" step="0.1" value="${p[c]}"
+        <label>${tr('invertir')}<button class="${p.invertir ? 'activo' : ''}" onclick="setPista(${i},'invertir')">${tr(p.invertir ? 'si' : 'no')}</button><span></span></label>
+        ${RAMPA_CAMPOS.map(c => `<label title="${tr('pista.' + c + (p.mueve === 'velocidad' ? '.velocidad' : '.volumen'))}${tr('rampa.golpe')}">${tr('rampa.' + c)}<input type="range" min="0" max="10" step="0.1" value="${p[c]}"
           oninput="setPista(${i},'${c}',this.value)" onchange="saveToLocalStorage()"><output id="pista-${c}-${i}">${segundos(p[c])}</output></label>`).join('')}` : ''}
-        <label title="Al terminar vuelve a empezar">bucle<button class="${p.bucle ? 'activo' : ''}" onclick="setPista(${i},'bucle')">${p.bucle ? 'sí' : 'no'}</button><span></span></label>
+        <label title="${tr('pista.bucle.title')}">${tr('pista.bucle')}<button class="${p.bucle ? 'activo' : ''}" onclick="setPista(${i},'bucle')">${tr(p.bucle ? 'si' : 'no')}</button><span></span></label>
       </div>
     </div>`;
-  }).join('') || '<p class="montaje-nota">Un archivo de audio o un enlace. Con una señal, el volumen o la velocidad siguen a la lectura; sin ella, suena siempre. Suena desde esta ventana: conecta aquí las bocinas.</p>';
+  }).join('') || `<p class="montaje-nota">${tr('pista.vacia')}</p>`;
 }
 
 // --- EQUIPOS ---
@@ -1727,7 +1727,6 @@ function renderPistas() {
 // se bajan con ?equipos=<grupo>; el grupo se recuerda, y × lo olvida. Así la herramienta
 // pública no carga los proyectos de un salón.
 let equipos = null;   // { grupo, lista, elegido }
-const FUENTES_NOMBRE = { camara: 'cámara', manos: 'manos', silueta: 'silueta', mic: 'mic', mouse: 'mouse' };
 
 function fuenteEncendida(f) {
   return f === 'camara' ? interaccion.camara && interaccion.cara : f === 'manos' ? interaccion.manos : f === 'silueta' ? interaccion.silueta : f === 'mic' ? micActive : f === 'mouse' ? interaccion.mouse : false;
@@ -1798,18 +1797,18 @@ function renderEquipos() {
   const titulo = (x) => x.breve ? `${x.breve} · ${x.caso}` : x.caso;
   el.innerHTML = `<div class="equipos-elegir">
       <select onchange="elegirEquipo(this.value)">
-        <option value="" ${!e ? 'selected' : ''}>elige tu equipo</option>
+        <option value="" ${!e ? 'selected' : ''}>${tr('equipo.elegir')}</option>
         ${equipos.lista.map(x => `<option value="${x.id}" ${e && e.id === x.id ? 'selected' : ''}>${esc(titulo(x))}</option>`).join('')}
       </select>
-      <button onclick="olvidarEquipos()" title="Quitar esta sección. Vuelve con ?equipos=${esc(equipos.grupo)}">×</button>
+      <button onclick="olvidarEquipos()" title="${tr('equipo.quitar.title', { grupo: esc(equipos.grupo) })}">×</button>
     </div>
     ${e ? `<div class="equipo">
       ${e.breve ? `<div class="equipo-nombre">${esc(e.breve)}</div><div class="equipo-caso">${esc(e.caso)}</div>` : `<div class="equipo-nombre">${esc(e.caso)}</div>`}
       ${e.idea ? `<p class="equipo-idea">${texto(e.idea)}</p>` : ''}
-      ${(e.usa || []).length ? `<div class="equipo-usa">${e.usa.map(f => `<span data-fuente="${f}">${FUENTES_NOMBRE[f] || f}</span>`).join('')}
-        <button onclick="encenderEquipo()" title="Enciende las fuentes que usa este proyecto">encender</button></div>
+      ${(e.usa || []).length ? `<div class="equipo-usa">${e.usa.map(f => `<span data-fuente="${f}">${TEXTOS['fuente.' + f] ? tr('fuente.' + f) : f}</span>`).join('')}
+        <button onclick="encenderEquipo()" title="${tr('equipo.encender.title')}">${tr('equipo.encender')}</button></div>
         <div class="equipo-lecturas" id="equipo-lecturas"></div>`
-        : `<div class="equipo-usa sin">sin interacción</div>`}
+        : `<div class="equipo-usa sin">${tr('equipo.sin')}</div>`}
       <ol class="equipo-receta">${(e.receta || []).map(r => `<li>${texto(r)}</li>`).join('')}</ol>
       ${e.nota ? `<p class="montaje-nota">${texto(e.nota)}</p>` : ''}
     </div>` : ''}`;
@@ -2102,7 +2101,7 @@ function sincronizarRelojHydra() {
 // composición tal cual). Los patrones (blanco, gris 50%, barras) se dibujan dentro del mismo
 // filtro, porque sin eso no sirven para calibrar, y no se guardan: viven mientras el editor
 // los mande, para que una salida recargada sin editor no se quede proyectando gris.
-const PATRONES = { no: 'nada', blanco: 'blanco', gris: 'gris 50%', barras: 'barras de color' };
+const PATRONES = { no: 'patron.no', blanco: 'patron.blanco', gris: 'patron.gris', barras: 'patron.barras' };   // claves de i18n.js
 const patrones = { A: 'no', B: 'no' };   // en el editor: lo que se pide; en la salida: lo que se ve
 let patronVisto = 0;                     // en la salida: cuándo llegó el último estado con patrón
 
@@ -2163,12 +2162,12 @@ function renderMontaje() {
   const dos = montaje.n === 2;
   document.getElementById('montaje-1')?.classList.toggle('active', !dos);
   document.getElementById('montaje-2')?.classList.toggle('active', dos);
-  const opciones = (i, actual) => [...(dos ? [] : [['ventana', 'ventana (como siempre)']]), ['1280x800', '1280×800'], ['1920x1080', '1920×1080']]
-    .map(([v, t]) => `<option value="${v}" ${v === actual ? 'selected' : ''}>${t}</option>`).join('');
+  const opciones = (i, actual) => [...(dos ? [] : [['ventana', tr('montaje.ventana')]]), ['1280x800', '1280×800'], ['1920x1080', '1920×1080']]
+    .map(([v, txt]) => `<option value="${v}" ${v === actual ? 'selected' : ''}>${txt}</option>`).join('');
   const filas = (dos ? ['A', 'B'] : ['A']).map((id, i) =>
-    `<label class="montaje-fila">${dos ? id : 'salida'}<select onchange="setMontajeRes(${i}, this.value)">${opciones(i, montaje.res[i])}</select></label>`);
-  if (dos) filas.push(`<label class="montaje-fila" title="La textura de Hydra con dos salidas: alta da más detalle por proyector; normal pesa menos (para una máquina lenta o Firefox)">Hydra<select onchange="setMontajeHydra(this.value)">` +
-    [['alta', 'alta · 2048×576'], ['normal', 'normal · 1024×288']].map(([v, t]) => `<option value="${v}" ${montaje.hydra === v ? 'selected' : ''}>${t}</option>`).join('') + '</select></label>');
+    `<label class="montaje-fila">${dos ? id : tr('montaje.salida')}<select onchange="setMontajeRes(${i}, this.value)">${opciones(i, montaje.res[i])}</select></label>`);
+  if (dos) filas.push(`<label class="montaje-fila" title="${tr('montaje.hydra.title')}">Hydra<select onchange="setMontajeHydra(this.value)">` +
+    [['alta', '2048×576'], ['normal', '1024×288']].map(([v, res]) => `<option value="${v}" ${montaje.hydra === v ? 'selected' : ''}>${tr('montaje.hydra.' + v)} · ${res}</option>`).join('') + '</select></label>');
   const res = document.getElementById('montaje-res');
   if (res) res.innerHTML = filas.join('');
   const color = document.getElementById('montaje-color');
@@ -2180,24 +2179,24 @@ function renderMontaje() {
       return `<label>${texto}<input type="range" min="${lo}" max="${hi}" step="${paso}" value="${c[campo]}"
         oninput="setCorreccion('${id}','${campo}',this.value)" onchange="saveToLocalStorage()"><output id="correccion-${campo}-${id}">${valor(campo)}</output></label>`;
     };
-    return `<div class="section-label correccion-titulo">color${dos ? ' · ' + id : ''}</div>
+    return `<div class="section-label correccion-titulo">${tr('correccion.color')}${dos ? ' · ' + id : ''}</div>
       <div class="quad-color correccion">
-        <label title="Un patrón en la salida para comparar proyectores. No se guarda: se apaga al cerrar el editor">patrón<select onchange="setPatron('${id}', this.value)">
-          ${Object.entries(PATRONES).map(([v, t]) => `<option value="${v}" ${patrones[id] === v ? 'selected' : ''}>${t}</option>`).join('')}
+        <label title="${tr('patron.title')}">${tr('patron')}<select onchange="setPatron('${id}', this.value)">
+          ${Object.entries(PATRONES).map(([v, clave]) => `<option value="${v}" ${patrones[id] === v ? 'selected' : ''}>${tr(clave)}</option>`).join('')}
         </select><span></span></label>
-        ${rango('brillo', 'brillo', 0.01)}
-        ${rango('contraste', 'contraste', 0.01)}
-        ${rango('saturacion', 'saturación', 0.01)}
-        ${rango('tono', 'tono', 1)}
-        <label title="Hacia la izquierda, más azul (fría); hacia la derecha, más roja (cálida)">temperatura<input type="range" min="-1" max="1" step="0.01" value="${c.temperatura}"
+        ${rango('brillo', tr('correccion.brillo'), 0.01)}
+        ${rango('contraste', tr('correccion.contraste'), 0.01)}
+        ${rango('saturacion', tr('correccion.saturacion'), 0.01)}
+        ${rango('tono', tr('correccion.tono'), 1)}
+        <label title="${tr('correccion.temperatura.title')}">${tr('correccion.temperatura')}<input type="range" min="-1" max="1" step="0.01" value="${c.temperatura}"
           oninput="setCorreccion('${id}','temperatura',this.value)" onchange="saveToLocalStorage()"><output id="correccion-temperatura-${id}">${valor('temperatura')}</output></label>
-        <label><span></span><button onclick="resetCorreccion('${id}')" title="Volver a los valores neutros">↺ neutro</button><span></span></label>
+        <label><span></span><button onclick="resetCorreccion('${id}')" title="${tr('neutro.title')}">${tr('correccion.neutro')}</button><span></span></label>
       </div>`;
   }).join('');
   const botones = document.getElementById('presentar-botones');
   if (botones) botones.innerHTML = (dos ? ['A', 'B'] : ['A']).map(id =>
-    `<button class="wide-btn" onclick="presentar('${id}')" title="Abre la salida${dos ? ' ' + id : ''} en otra ventana: llévala ${dos ? 'a su' : 'al'} proyector y dale doble clic para pantalla completa. Sigue lo que hagas aquí.">` +
-    `<span class="wide-icon">▭</span>Presentar${dos ? ' ' + id : ''}</button>`).join('');
+    `<button class="wide-btn" onclick="presentar('${id}')" title="${dos ? tr('presentar.title.dos', { id }) : tr('presentar.title')}">` +
+    `<span class="wide-icon">▭</span>${tr('presentar')}${dos ? ' ' + id : ''}</button>`).join('');
 }
 
 // En la salida: la letra en grande sólo con dos salidas.
@@ -2519,10 +2518,10 @@ if (SALIDA) {
       // "ventana": como siempre, la salida pone el tamaño.
       const s = abiertas[0];
       el.classList.toggle('vivo', !!s);
-      el.textContent = !s ? 'salida cerrada' + (lienzoTrabajo ? ` · vista a ${lienzoTrabajo.w}×${lienzoTrabajo.h}` : '')
-        : abiertas.length > 1 ? `${abiertas.length} salidas abiertas`
-        : `salida abierta · ${s.lienzo.w}×${s.lienzo.h}`;
-      el.title = lienzoTrabajo ? 'En modo edición, el lienzo se dibuja a la escala de la salida: lo que queda dentro del marco ámbar es lo que se proyecta.' : '';
+      el.textContent = !s ? tr('salida.cerrada') + (lienzoTrabajo ? ' · ' + tr('salida.vista', lienzoTrabajo) : '')
+        : abiertas.length > 1 ? tr('salida.abiertas', { n: abiertas.length })
+        : tr('salida.abierta', s.lienzo);
+      el.title = lienzoTrabajo ? tr('salida.vista.title') : '';
       return;
     }
     // Resolución fija: una línea por salida. En ámbar si la pantalla en la que está la
@@ -2531,13 +2530,13 @@ if (SALIDA) {
     el.innerHTML = rs.map(r => {
       const s = abiertas.find(x => x.id === r.id);
       const nombre = rs.length > 1 ? r.id + ' · ' : '';
-      if (!s) return `<span>${nombre}${r.w}×${r.h} · cerrada</span>`;
+      if (!s) return `<span>${nombre}${r.w}×${r.h} · ${tr('salida.region.cerrada')}</span>`;
       const p = s.pantalla;
       const distinta = p && (p.w !== r.w || p.h !== r.h);
-      return `<span class="${distinta ? 'ambar' : 'vivo'}">${nombre}${r.w}×${r.h} · abierta` +
-        (distinta ? ` · su pantalla es ${p.w}×${p.h}: se escala` : '') + '</span>';
+      return `<span class="${distinta ? 'ambar' : 'vivo'}">${nombre}${r.w}×${r.h} · ${tr('salida.region.abierta')}` +
+        (distinta ? ' · ' + tr('salida.region.escala', p) : '') + '</span>';
     }).join('<br>');
-    el.title = 'En modo edición se ve el lienzo entero: cada marco ámbar es lo que proyecta una salida.';
+    el.title = tr('salida.regiones.title');
   }, 1000);
 }
 
@@ -2888,7 +2887,7 @@ function changeQuadSource(index, type) {
 function startCamera(index) {
   if (editorQueAbrio()) return;   // la cámara la presta el editor (ver aplicarFuentesEditor)
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert("Tu navegador no soporta acceso a cámara.");
+    alert(tr('camara.sin.soporte'));
     quads[index].sourceType = 'grid';
     renderQuadList();
     return;
@@ -2903,12 +2902,12 @@ function startCamera(index) {
     })
     .catch(err => {
       const msg = err.name === 'NotFoundError'
-        ? "No se encontró ninguna cámara conectada."
+        ? tr('camara.no.encontrada')
         : err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError'
-        ? "Permiso de cámara denegado."
+        ? tr('camara.denegada')
         : err.name === 'NotReadableError'
-        ? "La cámara está en uso por otra aplicación."
-        : "No se pudo acceder a la cámara.";
+        ? tr('camara.en.uso')
+        : tr('camara.error');
       alert(msg);
       quads[index].sourceType = 'grid';
       renderQuadList();
@@ -2929,7 +2928,7 @@ function startCamera(index) {
 // el tipo de fuente sí se guarda, y el botón queda esperando otro clic.
 function startScreenCapture(index) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-    quads[index].urlNote = { text: 'Este navegador no puede capturar pantalla aquí. Sirve la página con python3 -m http.server en vez de abrir el archivo directo.', ok: false };
+    quads[index].urlNote = { text: tr('pantalla.sin.soporte'), ok: false };
     renderQuadList();
     return;
   }
@@ -2953,12 +2952,12 @@ function startScreenCapture(index) {
       stream.getVideoTracks()[0].addEventListener('ended', () => {
         if (quads[index]?.sourceVideo !== videoEl) return;
         clearQuadSource(index);
-        quads[index].urlNote = { text: 'Terminó la compartición. Elige pantalla otra vez para seguir.', ok: false };
+        quads[index].urlNote = { text: tr('pantalla.termino'), ok: false };
         renderQuadList();
       });
       quads[index].sourceVideo = videoEl;
       quads[index].sourceEl = createGraphics(512, 512);
-      quads[index].urlNote = { text: 'Compartiendo pantalla.', ok: true };
+      quads[index].urlNote = { text: tr('pantalla.compartiendo'), ok: true };
       renderQuadList();
       saveToLocalStorage();
     })
@@ -2968,7 +2967,7 @@ function startScreenCapture(index) {
       // que valga la pena anunciar.
       quads[index].urlNote = err.name === 'NotAllowedError'
         ? null
-        : { text: 'No se pudo capturar la pantalla.', ok: false };
+        : { text: tr('pantalla.error'), ok: false };
       renderQuadList();
     });
 }
@@ -3028,7 +3027,7 @@ function loadQuadSourceFromUrl(index, url) {
       clearQuadSource(index);
       // El campo se vacía al limpiar la fuente: sin esto, el enlace desaparece y no queda
       // dicho por qué. H.265/HEVC es la causa habitual (ver CLAUDE.md, 2026-04-30).
-      quads[index].urlNote = { text: 'El navegador no pudo leer ese video. Tiene que ser H.264/MP4.', ok: false };
+      quads[index].urlNote = { text: tr('video.h264'), ok: false };
       renderQuadList();
     });
     videoEl.src = url;
@@ -3056,7 +3055,7 @@ function restoreScreenSource(index, saved) {
   const vivo = stream && stream.getVideoTracks().some(t => t.readyState === 'live');
   if (!vivo) {
     if (saved.videoEl && saved.videoEl.parentNode) saved.videoEl.parentNode.removeChild(saved.videoEl);
-    quads[index].urlNote = { text: 'Terminó la compartición. Elige pantalla otra vez para seguir.', ok: false };
+    quads[index].urlNote = { text: tr('pantalla.termino'), ok: false };
     return;
   }
   quads[index].sourceVideo = saved.videoEl;
@@ -3112,12 +3111,12 @@ const DIRECT_FILE_RE = /\.(mp4|webm|ogv|mov|m4v|gif|png|jpe?g|webp|avif)$/i;
 // Sitios que sirven su video por streaming y nunca entregan un archivo que el navegador
 // pueda usar como textura. Reconocerlos ahorra el rato de mirar un quad vacío.
 const NO_DIRECT_FILE = [
-  { re: /(^|\.)(youtube\.com|youtu\.be)$/i, note: 'YouTube no entrega el archivo. Ponlo en Pantalla y comparte la pestaña, o descarga el video y cárgalo con Archivo.' },
-  { re: /(^|\.)vimeo\.com$/i,                 note: 'Vimeo no entrega el archivo. Ponlo en Pantalla y comparte la pestaña, o descarga el video y cárgalo con Archivo.' },
-  { re: /(^|\.)instagram\.com$/i,             note: 'Instagram no entrega el archivo. Ponlo en Pantalla y comparte la pestaña, o descarga el video y cárgalo con Archivo.' },
-  { re: /(^|\.)tiktok\.com$/i,                note: 'TikTok no entrega el archivo. Ponlo en Pantalla y comparte la pestaña, o descarga el video y cárgalo con Archivo.' },
-  { re: /(^|\.)(twitter\.com|x\.com)$/i,      note: 'X no entrega el archivo. Ponlo en Pantalla y comparte la pestaña, o descarga el video y cárgalo con Archivo.' },
-  { re: /(^|\.)(drive|docs)\.google\.com$/i,  note: 'Google Drive no sirve el archivo a otra página. Ponlo en Pantalla y comparte la pestaña, o descárgalo y cárgalo con Archivo.' }
+  { re: /(^|\.)(youtube\.com|youtu\.be)$/i, sitio: 'YouTube' },
+  { re: /(^|\.)vimeo\.com$/i,                 sitio: 'Vimeo' },
+  { re: /(^|\.)instagram\.com$/i,             sitio: 'Instagram' },
+  { re: /(^|\.)tiktok\.com$/i,                sitio: 'TikTok' },
+  { re: /(^|\.)(twitter\.com|x\.com)$/i,      sitio: 'X' },
+  { re: /(^|\.)(drive|docs)\.google\.com$/i,  clave: 'enlace.drive' }   // Drive tiene su propio aviso
 ];
 
 // El ID es lo único que hace falta de un enlace de Giphy; el resto es decoración.
@@ -3162,7 +3161,7 @@ function normalizeSourceUrl(raw, sourceType) {
     const id = giphyId(host, u.pathname);
     if (!id) return pass(candidate);
     const ext = sourceType === 'image' ? 'gif' : 'mp4';
-    return pass(`https://media.giphy.com/media/${id}/giphy.${ext}`, `Giphy → archivo ${ext}`);
+    return pass(`https://media.giphy.com/media/${id}/giphy.${ext}`, tr('enlace.giphy', { ext }));
   }
 
   // FileBrowser: /share/<hash> es la página del navegador de archivos; el archivo está
@@ -3170,23 +3169,23 @@ function normalizeSourceUrl(raw, sourceType) {
   // el hash lo genera el servidor al compartir.
   if (host === 'nube.ocelotl.cc') {
     const share = u.pathname.match(/^\/share\/([^/]+)(\/.*)?$/);
-    if (share) return pass(`${u.origin}/api/public/dl/${share[1]}${share[2] || ''}`, 'nube → descarga directa');
-    if (u.pathname.startsWith('/files/')) return stop('Ese enlace es del explorador. En la nube usa Compartir y pega el enlace /share/.');
+    if (share) return pass(`${u.origin}/api/public/dl/${share[1]}${share[2] || ''}`, tr('enlace.nube'));
+    if (u.pathname.startsWith('/files/')) return stop(tr('enlace.nube.explorador'));
     return pass(candidate);
   }
 
   // El hash de media.tenor.com no se deriva del ID de la página, y cambia por formato
   if (/(^|\.)tenor\.com$/.test(host) && !host.startsWith('media')) {
-    return stop('Tenor no da enlace directo. Usa su botón de descarga y carga el archivo con Archivo.');
+    return stop(tr('enlace.tenor'));
   }
 
   if (/(^|\.)dropbox\.com$/.test(host)) {
     u.searchParams.delete('dl');
     u.searchParams.set('raw', '1');
-    return pass(u.toString(), 'Dropbox → archivo directo');
+    return pass(u.toString(), tr('enlace.dropbox'));
   }
 
-  for (const site of NO_DIRECT_FILE) if (site.re.test(host)) return stop(site.note);
+  for (const site of NO_DIRECT_FILE) if (site.re.test(host)) return stop(site.clave ? tr(site.clave) : tr('enlace.sin.archivo', { sitio: site.sitio }));
 
   return pass(candidate);
 }
@@ -3202,7 +3201,7 @@ function loadQuadSourceFromInput(index, raw) {
   if (!res.ok) {
     quad.urlNote = { text: res.note, ok: false };
   } else if (res.url.startsWith('http://') && location.protocol === 'https:') {
-    quad.urlNote = { text: 'El navegador bloquea un archivo http dentro de una página https. Busca la versión https o usa Archivo.', ok: false };
+    quad.urlNote = { text: tr('enlace.http'), ok: false };
   } else {
     quad.urlNote = res.note ? { text: res.note, ok: true } : null;
     loadQuadSourceFromUrl(index, res.url);
@@ -3258,7 +3257,7 @@ function toggleMic() {
 
 function initMic() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    alert('Tu navegador no soporta acceso al micrófono.');
+    alert(tr('mic.sin.soporte'));
     return;
   }
   navigator.mediaDevices.getUserMedia({ audio: true, video: false })
@@ -3277,9 +3276,9 @@ function initMic() {
       micCambio();
     })
     .catch(err => {
-      const msg = err.name === 'NotAllowedError' ? 'Permiso de micrófono denegado.'
-        : err.name === 'NotFoundError' ? 'No se encontró micrófono.'
-        : 'No se pudo acceder al micrófono.';
+      const msg = err.name === 'NotAllowedError' ? tr('mic.denegado')
+        : err.name === 'NotFoundError' ? tr('mic.no.encontrado')
+        : tr('mic.error');
       alert(msg);
     });
 }
@@ -3359,7 +3358,7 @@ function montarSketchP5(index) {
   frame.setAttribute('aria-hidden', 'true');
   frame.tabIndex = -1;
   frame._p5Error = (msg, linea) => {
-    const texto = `${msg}${linea ? ` (línea ${linea - P5_LINEAS_PREFIJO})` : ''}`;
+    const texto = `${msg}${linea ? ` (${tr('p5.linea', { n: linea - P5_LINEAS_PREFIJO })})` : ''}`;
     const i = quads.findIndex(q => q.p5Frame === frame);
     if (i === -1 || quads[i].p5Error === texto) return;   // draw() repite el error cada cuadro
     quads[i].p5Error = texto;
@@ -3424,10 +3423,10 @@ function renderQuadList() {
     div.className = 'quad-item';
 
     const hasMedia = q.sourceType === 'video' || q.sourceType === 'image';
-    const fileBtn = hasMedia ? `<button onclick="loadQuadSource(${i})">Archivo</button>` : '';
+    const fileBtn = hasMedia ? `<button onclick="loadQuadSource(${i})">${tr('archivo')}</button>` : '';
     // getDisplayMedia() necesita un gesto propio: el desplegable no cuenta como tal.
     const screenBtn = q.sourceType === 'pantalla'
-      ? `<button onclick="startScreenCapture(${i})">Elegir</button>`
+      ? `<button onclick="startScreenCapture(${i})">${tr('pantalla.elegir')}</button>`
       : '';
     const currentUrl = (q.sourceUrl && q.sourceUrl.startsWith('http')) ? q.sourceUrl : '';
     const note = q.urlNote
@@ -3435,9 +3434,9 @@ function renderQuadList() {
       : '';
     const urlRow = hasMedia
       ? `<div class="quad-url-row">
-          <input type="text" class="quad-url-input" value="${currentUrl}" placeholder="pega el enlace"
+          <input type="text" class="quad-url-input" value="${currentUrl}" placeholder="${tr('enlace.pegar')}"
             onkeydown="if(event.key==='Enter')loadQuadSourceFromInput(${i},this.value)">
-          <button onclick="loadQuadSourceFromInput(${i},this.parentElement.querySelector('input').value)">URL</button>
+          <button onclick="loadQuadSourceFromInput(${i},this.parentElement.querySelector('input').value)">${tr('enlace.url')}</button>
         </div>`
       : '';
 
@@ -3462,8 +3461,8 @@ function renderQuadList() {
             onkeydown="if((event.ctrlKey||event.metaKey)&&event.key==='Enter'){event.preventDefault();runQuadP5(${i});}"
           >${escaparHTML(q.p5Code || '')}</textarea>
           <div class="quad-hydra-actions">
-            <button onclick="runQuadP5(${i})" title="Arrancar el sketch de nuevo (CTRL+Enter)">▶</button>
-            <button onclick="stopQuadP5(${i})" title="Detener el sketch">■</button>
+            <button onclick="runQuadP5(${i})" title="${tr('p5.arrancar')}">▶</button>
+            <button onclick="stopQuadP5(${i})" title="${tr('p5.detener')}">■</button>
             <span id="p5-status-${i}" class="p5-status ${q.p5Error ? 'status-error' : ''}">${q.p5Error ? '✗ ' + escaparHTML(q.p5Error) : ''}</span>
           </div>
         </div>`
@@ -3477,11 +3476,11 @@ function renderQuadList() {
               <span class="carousel-img-name">${j + 1} · ${item.name}</span>
               <button onclick="removeCarouselImage(${i},${j})">✕</button>
             </div>`).join('')}
-          <button class="carousel-add-btn" onclick="addCarouselImage(${i})">+ imagen</button>
+          <button class="carousel-add-btn" onclick="addCarouselImage(${i})">${tr('carrusel.imagen')}</button>
           <div class="carousel-mic-row">
-            <button class="mic-btn${micActive ? ' active' : ''}" onclick="toggleMic()" title="Activar/desactivar detección de aplauso">mic</button>
+            <button class="mic-btn${micActive ? ' active' : ''}" onclick="toggleMic()" title="${tr('carrusel.mic.title')}">${tr('fuente.mic')}</button>
             <div class="mic-sensitivity" style="${micActive ? '' : 'display:none'}">
-              <span class="sensitivity-label">sensibilidad</span>
+              <span class="sensitivity-label">${tr('carrusel.sensibilidad')}</span>
               <input type="range" min="15" max="65" step="5" value="${Math.round(80 - onsetRatio * 10)}"
                 oninput="onsetRatio = (80 - this.value) / 10">
             </div>
@@ -3492,44 +3491,44 @@ function renderQuadList() {
     const c = quadColor(q);
     const recorteActual = nombreRecorte(q.recorte);
     const colorSection = `<div class="quad-color">
-        <label title="Qué parte de la fuente muestra esta superficie. Con dos proyectores: un quad en cada uno, con su mitad de la misma textura">parte<select onchange="setQuadRecorte(${i}, this.value)">
-          ${[['completa', 'completa'], ['izquierda', 'mitad izquierda'], ['derecha', 'mitad derecha'], ...(recorteActual === 'otro' ? [['otro', `${q.recorte.u0}–${q.recorte.u1}`]] : [])].map(([v, t]) =>
-            `<option value="${v}" ${recorteActual === v ? 'selected' : ''}>${t}</option>`).join('')}
+        <label title="${tr('parte.title')}">${tr('parte')}<select onchange="setQuadRecorte(${i}, this.value)">
+          ${[['completa', tr('parte.completa')], ['izquierda', tr('parte.izquierda')], ['derecha', tr('parte.derecha')], ...(recorteActual === 'otro' ? [['otro', `${q.recorte.u0}–${q.recorte.u1}`]] : [])].map(([v, txt]) =>
+            `<option value="${v}" ${recorteActual === v ? 'selected' : ''}>${txt}</option>`).join('')}
         </select><span></span></label>
-        <label>nivel<input type="range" min="0" max="1.5" step="0.01" value="${c.nivel}" onpointerdown="undoColor()" onkeydown="undoColor(event)"
+        <label>${tr('color.nivel')}<input type="range" min="0" max="1.5" step="0.01" value="${c.nivel}" onpointerdown="undoColor()" onkeydown="undoColor(event)"
           oninput="setQuadColor(${i},'nivel',this.value)" onchange="saveToLocalStorage()"><output id="color-nivel-${i}">${c.nivel.toFixed(2)}</output></label>
-        <label>saturación<input type="range" min="0" max="2" step="0.01" value="${c.saturacion}" onpointerdown="undoColor()" onkeydown="undoColor(event)"
+        <label>${tr('color.saturacion')}<input type="range" min="0" max="2" step="0.01" value="${c.saturacion}" onpointerdown="undoColor()" onkeydown="undoColor(event)"
           oninput="setQuadColor(${i},'saturacion',this.value)" onchange="saveToLocalStorage()"><output id="color-saturacion-${i}">${c.saturacion.toFixed(2)}</output></label>
-        <label>tinte<input type="color" value="${c.tinte}" onclick="undoColor()"
-          oninput="setQuadColor(${i},'tinte',this.value)" onchange="saveToLocalStorage()"><button onclick="resetQuadColor(${i})" title="Volver a los valores neutros">↺</button></label>
-        <label>señal<select onchange="setQuadSenal(${i}, this.value)">
-          <option value="" ${!c.senal ? 'selected' : ''}>manual</option>
+        <label>${tr('color.tinte')}<input type="color" value="${c.tinte}" onclick="undoColor()"
+          oninput="setQuadColor(${i},'tinte',this.value)" onchange="saveToLocalStorage()"><button onclick="resetQuadColor(${i})" title="${tr('neutro.title')}">↺</button></label>
+        <label>${tr('senal')}<select onchange="setQuadSenal(${i}, this.value)">
+          <option value="" ${!c.senal ? 'selected' : ''}>${tr('senal.manual')}</option>
           ${[...new Set([...Object.keys(sensor), ...(c.senal ? [c.senal] : [])])].map(k =>
             `<option value="${k}" ${c.senal === k ? 'selected' : ''}>${k}</option>`).join('')}
-        </select>${c.senal ? `<output id="color-rampa-${i}" title="valor aplicado">${(c.rampa ?? 0).toFixed(2)}</output>` : '<span></span>'}</label>
+        </select>${c.senal ? `<output id="color-rampa-${i}" title="${tr('senal.aplicado')}">${(c.rampa ?? 0).toFixed(2)}</output>` : '<span></span>'}</label>
         ${c.senal ? `
-        <label>destino<select onchange="setQuadDestino(${i}, this.value)">
-          ${[['nivel', 'nivel'], ['saturacion', 'saturación'], ['tinte', 'tinte']].map(([v, t]) =>
-            `<option value="${v}" ${(c.destino || 'nivel') === v ? 'selected' : ''}>${t}</option>`).join('')}
+        <label>${tr('destino')}<select onchange="setQuadDestino(${i}, this.value)">
+          ${['nivel', 'saturacion', 'tinte'].map(v =>
+            `<option value="${v}" ${(c.destino || 'nivel') === v ? 'selected' : ''}>${tr('color.' + v)}</option>`).join('')}
         </select><span></span></label>
-        <label>invertir<button class="${c.invertir ? 'activo' : ''}" onclick="toggleQuadInvertir(${i})">${c.invertir ? 'sí' : 'no'}</button><span></span></label>
-        ${q.sourceType === 'video' ? `<label title="Sí: el video corre sólo con la señal arriba, y al apagarse se detiene y vuelve al principio. No: corre siempre">reproduce<button class="${c.video ? 'activo' : ''}" onclick="toggleQuadVideo(${i})">${c.video ? 'con señal' : 'siempre'}</button><span></span></label>` : ''}
-        ${RAMPA_CAMPOS.map(k => `<label title="${k === 'subida' ? 'Segundos para ir de 0 a 1 cuando la lectura sube' : 'Segundos para volver cuando la lectura baja'}. 0 = de golpe">${k}<input type="range" min="0" max="10" step="0.1" value="${c[k] || 0}" onpointerdown="undoColor()" onkeydown="undoColor(event)"
+        <label>${tr('invertir')}<button class="${c.invertir ? 'activo' : ''}" onclick="toggleQuadInvertir(${i})">${tr(c.invertir ? 'si' : 'no')}</button><span></span></label>
+        ${q.sourceType === 'video' ? `<label title="${tr('reproduce.title')}">${tr('reproduce')}<button class="${c.video ? 'activo' : ''}" onclick="toggleQuadVideo(${i})">${tr(c.video ? 'reproduce.senal' : 'reproduce.siempre')}</button><span></span></label>` : ''}
+        ${RAMPA_CAMPOS.map(k => `<label title="${tr('rampa.' + k + '.title')}${tr('rampa.golpe')}">${tr('rampa.' + k)}<input type="range" min="0" max="10" step="0.1" value="${c[k] || 0}" onpointerdown="undoColor()" onkeydown="undoColor(event)"
           oninput="setQuadColor(${i},'${k}',this.value)" onchange="saveToLocalStorage()"><output id="color-${k}-${i}">${segundos(c[k])}</output></label>`).join('')}` : ''}
       </div>`;
 
     div.innerHTML = `
-      <span class="quad-label">${q.kind === 'freeform' ? 'Libre' : 'Quad'} ${i}${q.sourceType === 'hydra' && q.hydraOutput != null ? ` — o${q.hydraOutput}` : ''}</span>
+      <span class="quad-label">${tr(q.kind === 'freeform' ? 'libre.nombre' : 'quad.nombre')} ${i}${q.sourceType === 'hydra' && q.hydraOutput != null ? ` — o${q.hydraOutput}` : ''}</span>
       <div class="quad-controls">
         <select onchange="changeQuadSource(${i}, this.value)">
-          <option value="grid"      ${q.sourceType === 'grid'      ? 'selected' : ''}>Rejilla</option>
-          <option value="hydra"     ${q.sourceType === 'hydra'     ? 'selected' : ''}>Hydra</option>
-          <option value="video"     ${q.sourceType === 'video'     ? 'selected' : ''}>Video</option>
-          <option value="image"     ${q.sourceType === 'image'     ? 'selected' : ''}>Imagen</option>
-          <option value="camera"    ${q.sourceType === 'camera'    ? 'selected' : ''}>Cámara</option>
-          <option value="pantalla"  ${q.sourceType === 'pantalla'  ? 'selected' : ''}>Pantalla</option>
-          <option value="carousel"  ${q.sourceType === 'carousel'  ? 'selected' : ''}>Carrusel</option>
-          <option value="p5"        ${q.sourceType === 'p5'        ? 'selected' : ''}>Código p5</option>
+          <option value="grid"      ${q.sourceType === 'grid'      ? 'selected' : ''}>${tr('fuente.grid')}</option>
+          <option value="hydra"     ${q.sourceType === 'hydra'     ? 'selected' : ''}>${tr('fuente.hydra')}</option>
+          <option value="video"     ${q.sourceType === 'video'     ? 'selected' : ''}>${tr('fuente.video')}</option>
+          <option value="image"     ${q.sourceType === 'image'     ? 'selected' : ''}>${tr('fuente.image')}</option>
+          <option value="camera"    ${q.sourceType === 'camera'    ? 'selected' : ''}>${tr('fuente.camera')}</option>
+          <option value="pantalla"  ${q.sourceType === 'pantalla'  ? 'selected' : ''}>${tr('fuente.pantalla')}</option>
+          <option value="carousel"  ${q.sourceType === 'carousel'  ? 'selected' : ''}>${tr('fuente.carousel')}</option>
+          <option value="p5"        ${q.sourceType === 'p5'        ? 'selected' : ''}>${tr('fuente.p5')}</option>
         </select>
         ${fileBtn}
         ${screenBtn}
@@ -3765,7 +3764,7 @@ function deleteScene(index) {
 }
 
 function deleteAllScenes() {
-  if (!confirm('¿Eliminar todas las escenas?')) return;
+  if (!confirm(tr('escenas.borrar.confirmar'))) return;
   if (isPlaying) stopPlayback();
   snapshotCurrentScene();
   const current = scenes[currentSceneIndex];
@@ -3866,7 +3865,7 @@ function renderSceneStrip() {
       const del = document.createElement('button');
       del.className = 'scene-delete';
       del.textContent = '×';
-      del.title = 'eliminar escena';
+      del.title = tr('escena.eliminar');
       del.addEventListener('click', e => { e.stopPropagation(); deleteScene(i); });
       header.appendChild(del);
     }
@@ -3889,7 +3888,7 @@ function renderSceneStrip() {
     durInput.addEventListener('click', e => e.stopPropagation());
     const unit = document.createElement('span');
     unit.className = 'scene-unit';
-    unit.textContent = 's';
+    unit.textContent = tr('escena.segundos');
     durRow.appendChild(durInput);
     durRow.appendChild(unit);
     item.appendChild(durRow);
@@ -3900,7 +3899,7 @@ function renderSceneStrip() {
   const addBtn = document.createElement('button');
   addBtn.className = 'scene-add-btn';
   addBtn.textContent = '+';
-  addBtn.title = 'nueva escena';
+  addBtn.title = tr('escena.nueva');
   addBtn.addEventListener('click', addScene);
   strip.appendChild(addBtn);
 

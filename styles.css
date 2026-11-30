@@ -634,6 +634,7 @@ select option {
 
 #welcome-box .welcome-recursos a::after { content: '↗'; color: rgba(255, 255, 255, 0.4); }
 #welcome-box .welcome-recursos a span { margin-left: auto; color: rgba(255, 255, 255, 0.35); }
+#welcome-box .welcome-recursos a b { font-weight: inherit; }   /* el texto traducible (data-i18n) */
 #welcome-box .welcome-recursos a:hover { background: rgba(255, 255, 255, 0.05); }
 
 #welcome-ayuda { margin-top: 14px; }

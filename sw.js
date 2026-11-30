@@ -12,13 +12,14 @@
 // Para forzar que todos reciban una versión nueva de los archivos, sube
 // CACHE_VERSION. El activate borra los cachés viejos.
 
-const CACHE_VERSION = 'minimapper-v45';
+const CACHE_VERSION = 'minimapper-v46';
 
 // Archivos locales que se precachean al instalar. Rutas relativas para que
 // funcione tanto en la raíz como en un subdirectorio (GitHub Pages: /minimapper/).
 const APP_SHELL = [
   './',
   './index.html',
+  './i18n.js',
   './sketch.js',
   './styles.css',
   './interaccion.js',
