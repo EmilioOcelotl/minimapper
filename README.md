@@ -8,7 +8,7 @@ imagen, cámara u otra ventana de la computadora. Las superficies pueden respond
 las manos, a la silueta de una persona o al micrófono, y el lienzo puede repartirse entre dos
 proyectores.
 
-Corre en el navegador, sin cuenta ni instalación: [emilioocelotl.github.io/minimapper](https://emilioocelotl.github.io/minimapper/).
+Corre en el navegador, sin cuenta ni instalación: [minimapper.ocelotl.cc](https://minimapper.ocelotl.cc/).
 
 > Funciona mejor en **Chrome** o **Firefox**.
 
