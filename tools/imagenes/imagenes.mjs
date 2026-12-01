@@ -2,8 +2,14 @@
 // abre la app servida en Chromium headless y saca una captura por toma.
 //
 //   cd tools/imagenes && npm install
-//   node imagenes.mjs              # todas las tomas
+//   node imagenes.mjs              # todas las tomas, en español
 //   node imagenes.mjs hero focus   # sólo algunas
+//   node imagenes.mjs --lang=en    # en inglés: minimapper-<nombre>-en.jpg, sin la portada,
+//                                  # que no tiene texto y la comparten los dos README
+//
+// ESCALA (1.4 por omisión) agranda la interfaz en la imagen: se captura a una pantalla
+// ESCALA veces más chica, con más densidad, y el JPG sigue siendo de 1600×800. La
+// composición se encoge para caber en esa pantalla (ver ajustar()).
 //
 // Levanta su propio servidor en la raíz del repo (python3 -m http.server). Deja el PNG a
 // 3200×1600 en out/ y, si hay ImageMagick, el JPG de 1600×800 en assets/img/ — el formato
@@ -15,11 +21,36 @@ import { spawn, execFileSync } from 'node:child_process';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
 const PORT = 8765;
-const APP = `http://localhost:${PORT}/index.html`;
+const APP = `http://localhost:${PORT}/index.html?lang=`;
 const OUT = new URL('./out/', import.meta.url).pathname;
 const IMG = `${ROOT}assets/img/`;
 fs.mkdirSync(OUT, { recursive: true });
 const W = 1600, H = 800;
+const args = process.argv.slice(2);
+const LANG = (args.find(a => a.startsWith('--lang=')) || '--lang=es').slice(7);
+const ESCALA = parseFloat(process.env.ESCALA || '1.4');
+const VW = Math.round(W / ESCALA), VH = Math.round(H / ESCALA);
+const PANEL = 300;   // ancho del panel en modo edición, en pixeles de pantalla
+
+// Las composiciones están pensadas para 1600×800. En una pantalla más chica se encogen
+// alrededor del centro de lo que queda visible: a la derecha del panel en edición, el centro
+// en presentación. Con 1600 de ancho, ese centro queda 150 px a la derecha en edición.
+function ajustar(scene, edit) {
+  const cx = edit ? PANEL / 2 : 0;
+  const k = edit ? Math.min((VW - PANEL) / (W - PANEL), VH / H) : Math.min(VW / W, VH / H);
+  const f = (p) => ({ x: cx + (p.x - cx) * k, y: p.y * k });
+  return scene.map(q => ({ ...q, ...(q.points ? { points: q.points.map(f) } : {}), ...(q.vertices ? { vertices: q.vertices.map(f) } : {}) }));
+}
+
+// Las anotaciones de la toma focus, por idioma.
+const ANOTA = {
+  es: { codigo: ['el código es de la superficie', 'cada quad Hydra tiene su', 'propio output (o0–o3)'],
+        esquina: ['esquina', 'está sobre la superficie'],
+        atractor: ['atractor', 'curva el borde sin tocarlo'] },
+  en: { codigo: ['the code belongs to the surface', 'each Hydra quad has its', 'own output (o0–o3)'],
+        esquina: ['corner', 'sits on the surface'],
+        atractor: ['handle', 'bends the edge without touching it'] },
+}[LANG];
 
 // --- geometría ---------------------------------------------------------------
 // Quad desde 4 esquinas (coordenadas centradas) más desplazamientos de los atractores.
@@ -107,9 +138,9 @@ const NAMES = { hero: 'portada', edit: 'edicion', grid: 'calibracion', focus: 'c
 
 const SHOTS = {
   hero:  { scene: heroScene(30),  edit: false },
-  edit:  { scene: heroScene(170, 0.78), edit: true, select: [0, 1], mouse: true, tall: true },
-  grid:  { scene: gridScene(150), edit: true, select: [1, 2], mouse: true, tall: true },
-  focus: { scene: focusScene(),   edit: true,  annotate: true, select: [0, 1], mouse: true, tall: true },
+  edit:  { scene: heroScene(170, 0.78), edit: true, select: [0, 1], mouse: true, tall: true, sinEscenas: true },
+  grid:  { scene: gridScene(150), edit: true, select: [1, 2], mouse: true, tall: true, sinEscenas: true },
+  focus: { scene: focusScene(),   edit: true,  annotate: true, select: [0, 1], mouse: true, tall: true, sinEscenas: true },
 };
 
 // --- captura ------------------------------------------------------------------
@@ -124,19 +155,20 @@ const browser = await puppeteer.launch({
          '--autoplay-policy=no-user-gesture-required'],
 });
 
-const which = process.argv.slice(2).length ? process.argv.slice(2) : Object.keys(SHOTS);
+const pedidas = args.filter(a => !a.startsWith('--'));
+const which = pedidas.length ? pedidas : Object.keys(SHOTS).filter(n => LANG === 'es' || n !== 'hero');
 for (const name of which) {
   const shot = SHOTS[name];
   const page = await browser.newPage();
   page.on('pageerror', e => console.log(`[${name}] pageerror`, e.message));
-  await page.setViewport({ width: W, height: H, deviceScaleFactor: 2 });
-  const config = { scenes: [{ id: 1, duration_s: 30, hydraCode: '', quads: shot.scene }], currentSceneIndex: 0, playbackMode: 'once' };
+  await page.setViewport({ width: VW, height: VH, deviceScaleFactor: 2 * W / VW });
+  const config = { scenes: [{ id: 1, duration_s: 30, hydraCode: '', quads: ajustar(shot.scene, shot.edit) }], currentSceneIndex: 0, playbackMode: 'once' };
   if (shot.scenes) config.scenes = shot.scenes;
   await page.evaluateOnNewDocument((cfg) => {
     localStorage.setItem('minimapper_welcomed', '1');
     localStorage.setItem('minimapper_config', JSON.stringify(cfg));
   }, config);
-  await page.goto(APP, { waitUntil: 'networkidle0' });
+  await page.goto(APP + LANG, { waitUntil: 'networkidle0' });
   await page.waitForFunction(() => typeof quads !== 'undefined' && quads.length > 0);
 
   if (shot.edit) {
@@ -146,6 +178,9 @@ for (const name of which) {
     // presentación limpia: sin hint ni ✦
     await page.addStyleTag({ content: '#hint, #toggle-btn, #panel-collapse { display: none !important; }' });
   }
+  // Con la interfaz agrandada no cabe la lista de superficies: las tomas que tratan de ella
+  // esconden la sección de escenas (la de la pestaña mapear que sigue a superficies).
+  if (shot.sinEscenas) await page.addStyleTag({ content: '.panel-section.superficies + .panel-section { display: none !important; }' });
   if (shot.tall) await page.evaluate(() => document.querySelectorAll('.quad-hydra-code').forEach(t => { t.style.height = (t.scrollHeight + 14) + 'px'; }));
   if (shot.extraScenes) await page.evaluate(shot.extraScenes);
   if (shot.select) {
@@ -157,10 +192,10 @@ for (const name of which) {
     }, q, v);
     if (shot.mouse) await page.mouse.move(pt.x, pt.y);
   }
-  if (shot.annotate) await annotate(page);
+  if (shot.annotate) await annotate(page, ANOTA);
 
   await new Promise(r => setTimeout(r, 2500));
-  await page.screenshot({ path: `${OUT}${name}.png` });
+  await page.screenshot({ path: `${OUT}${name}-${LANG}.png` });
   exportJpg(name);
   await page.close();
 }
@@ -168,9 +203,9 @@ await browser.close();
 server.kill();
 
 function exportJpg(name) {
-  const jpg = `${IMG}minimapper-${NAMES[name]}.jpg`;
+  const jpg = `${IMG}minimapper-${NAMES[name]}${LANG === 'es' ? '' : '-' + LANG}.jpg`;
   try {
-    execFileSync('convert', [`${OUT}${name}.png`, '-filter', 'Lanczos', '-resize', `${W}x${H}`,
+    execFileSync('convert', [`${OUT}${name}-${LANG}.png`, '-filter', 'Lanczos', '-resize', `${W}x${H}`,
       '-sampling-factor', '4:4:4', '-quality', '90', '-strip', jpg]);
     console.log('ok', name, '→', jpg.slice(ROOT.length));
   } catch {
@@ -178,8 +213,8 @@ function exportJpg(name) {
   }
 }
 
-async function annotate(page) {
-  await page.evaluate(() => {
+async function annotate(page, anota) {
+  await page.evaluate((anota) => {
     const q = quads[0];
     const scr = (p) => [p.x + width / 2, p.y + height / 2];
     const ta = document.getElementById('hydra-code-0').getBoundingClientRect();
@@ -205,12 +240,14 @@ async function annotate(page) {
     const x0 = ta.right + 4, y0 = ta.top + ta.height / 2;
     el('path', { d: `M${x0},${y0} C${x0 + 200},${y0} ${end[0] - 240},${end[1]} ${end[0] - 6},${end[1]}`, fill: 'none', stroke: A, 'stroke-width': 1.2, 'stroke-dasharray': '4 4' });
     el('circle', { cx: end[0], cy: end[1], r: 4, fill: A });
-    label(x0 + 26, ta.top - 2, ['el código es de la superficie', 'cada quad Hydra tiene su', 'propio output (o0–o3)']);
+    label(x0 + 26, ta.top - 2, anota.codigo);
     // esquina
-    el('line', { x1: corner[0] + 8, y1: corner[1] - 8, x2: corner[0] + 40, y2: corner[1] - 40, stroke: A, 'stroke-width': 1.2 });
-    label(corner[0] + 46, corner[1] - 58, ['esquina', 'está sobre la superficie']);
+    // abajo a la derecha de la esquina, alineada a la orilla: arriba está la del atractor
+    // y debajo de la cruz del mouse, que pasa por el atractor
+    el('line', { x1: corner[0] + 6, y1: corner[1] + 6, x2: corner[0] + 30, y2: corner[1] + 90, stroke: A, 'stroke-width': 1.2 });
+    label(innerWidth - 20, corner[1] + 110, anota.esquina, 'end');
     // atractor (el seleccionado): etiqueta arriba, fuera de la textura
     el('line', { x1: attr[0], y1: attr[1] - 14, x2: attr[0], y2: 64, stroke: A, 'stroke-width': 1.2 });
-    label(attr[0] + 10, 40, ['atractor', 'curva el borde sin tocarlo']);
-  });
+    label(attr[0] + 10, 40, anota.atractor);
+  }, anota);
 }

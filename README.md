@@ -1,122 +1,126 @@
-![MiniMapper: cuatro superficies deformadas, cada una con su propio código de Hydra](/assets/img/minimapper-portada.jpg)
+![MiniMapper: four warped surfaces, each with its own Hydra code](/assets/img/minimapper-portada.jpg)
 
 # MiniMapper
 
-MiniMapper es una herramienta de videomapping que corre directo en el navegador. Es libre y de
-código abierto.
+**English** · [Español](README.es.md)
 
-Dibujas superficies, las ajustas sobre un muro o un objeto y les pones Hydra, un sketch de p5,
-video, imagen, cámara u otra ventana de la computadora. Las superficies pueden responder a la
-cámara, a las manos, a la silueta de una persona o al micrófono, y el lienzo puede repartirse
-entre dos proyectores.
+MiniMapper is a projection mapping tool that runs directly in the browser. It is free and
+open-source.
 
-Ábrela en [minimapper.ocelotl.cc](https://minimapper.ocelotl.cc/), sin cuenta ni instalación.
+You draw surfaces, fit them onto a wall or an object and give them Hydra, a p5 sketch, video,
+an image, a camera or another window on your computer. Surfaces can respond to the camera, to
+hands, to a person's silhouette or to the microphone, and the canvas can be split across two
+projectors.
 
-> Funciona mejor en **Chrome** o **Firefox**.
+Open it at [minimapper.ocelotl.cc](https://minimapper.ocelotl.cc/), with no account and nothing
+to install.
 
-## Abrirla en tu computadora
+> Works best in **Chrome** or **Firefox**.
 
-No hay build ni dependencias. Clona el repositorio y sirve la carpeta:
+## Running it on your computer
+
+There is no build step and no dependencies. Clone the repository and serve the folder:
 
 ```bash
 python3 -m http.server
 ```
 
-y abre `http://localhost:8000`. También abre con doble clic en `index.html`, pero desde `file://`
-el navegador no da micrófono, cámara ni captura de pantalla. Servida, además, queda disponible
-sin conexión después de la primera carga.
+then open `http://localhost:8000`. Double-clicking `index.html` also works, but from `file://`
+the browser won't give you the microphone, the camera or screen capture. When served, it also
+works offline after the first load.
 
-Si editas el código, recarga con **CTRL + SHIFT + R**: una recarga normal sirve la versión
-guardada en caché.
+If you edit the code, reload with **CTRL + SHIFT + R**: a normal reload serves the cached
+version.
 
-## Uso básico
+## Basics
 
-![Modo edición: el panel con el código de cada superficie y los puntos de control a la vista](/assets/img/minimapper-edicion.jpg)
+![Edit mode: the panel with each surface's code and the control points in view](/assets/img/minimapper-edicion-en.jpg)
 
-- Haz clic en ✦ (o **CTRL + SHIFT + H**) para entrar al modo edición. Otra vez para salir.
-- El panel tiene tres pestañas: **mapear** (superficies y escenas), **interacción** y
-  **salidas**. Arriba de ellas está **Presentar**; abajo, guardar y cargar sesión.
-- La lengüeta ‹ del panel lo pliega sin salir del modo edición.
+- Click ✦ (or **CTRL + SHIFT + H**) to switch between edit mode and **perform mode**, where
+  only the image is left.
+- The panel has three tabs: **map** (surfaces and scenes), **interaction** and **outputs**.
+  Above them is **Open output**; below, saving and loading a session.
+- The ‹ tab on the panel folds it away without leaving edit mode.
 
-## Superficies
+## Surfaces
 
-![Un quad en edición: el código de Hydra en el panel, la esquina y el atractor sobre la superficie](/assets/img/minimapper-codigo.jpg)
+![A quad being edited: the Hydra code in the panel, the corner and the handle on the surface](/assets/img/minimapper-codigo-en.jpg)
 
 ### Quad
 
-Superficie cuadrangular con parche Bezier cuadrático (grilla 3×3 de puntos de control).
+A four-sided surface built as a quadratic Bézier patch (a 3×3 grid of control points).
 
-- Clic en **+ Quad**, luego clic y arrastra en el lienzo para definir el área. Soltar crea el
-  quad; ESC cancela.
-- **Puntos rojos (esquinas):** están sobre la superficie. Arrástralos para reposicionar.
-- **Puntos amarillos (atractores):** curvan los bordes sin tocar la superficie.
-- Mantén **M** al hacer clic en cualquier punto para mover toda la superficie.
+- Click **+ Quad**, then click and drag on the canvas to define the area. Releasing creates the
+  quad; ESC cancels.
+- **Red points (corners):** they sit on the surface. Drag them to reposition it.
+- **Yellow points (handles):** they bend the edges without touching the surface.
+- Hold **M** while clicking any point to move the whole surface.
 
-### Libre
+### Freeform
 
-Polígono de forma libre con cualquier número de vértices.
+A freeform polygon with any number of vertices.
 
-- Clic en **+ Libre** y luego un clic en el lienzo por cada vértice.
-- Cierra la forma con **doble clic**, o con **clic en el primer vértice** (se pone verde al
-  acercarte).
-- **M** + clic mueve la forma entera. Mínimo 3 vértices; ESC cancela.
+- Click **+ Freeform**, then click once on the canvas for each vertex.
+- Close the shape with a **double click**, or by **clicking the first vertex** (it turns green
+  when you get close).
+- **M** + click moves the whole shape. At least 3 vertices; ESC cancels.
 
-## Fuentes de textura
+## Texture sources
 
-![Rejilla de calibración en dos superficies y una tercera ya con Hydra](/assets/img/minimapper-calibracion.jpg)
+![Calibration grid on two surfaces and a third one already running Hydra](/assets/img/minimapper-calibracion-en.jpg)
 
-Cada superficie elige su fuente en el menú junto a su nombre:
+Each surface picks its source from the menu next to its name:
 
-- **Rejilla:** la fuente de toda superficie nueva. Se deforma igual que se deformará el
-  contenido, así que sirve para alinear la superficie con el objeto antes de ponerle otra cosa.
-  Las líneas marcadas coinciden con la teselación, el círculo hace visible la curvatura y la
-  marca ámbar de la esquina superior izquierda dice si quedó rotada o volteada.
-- **Hydra:** cada superficie tiene su propio código y su propio output (o0–o3), que aparece en
-  el nombre (`Quad 0 — o0`). Ejecuta con ▶ o **CTRL + Enter**; ■ lo detiene. Con más de cuatro
-  superficies Hydra, algunas comparten output y por lo tanto código.
-- **Video** e **Imagen:** un archivo de tu computadora (**Archivo**) o un enlace. El campo de
-  enlace entiende lo que da el botón de compartir de Giphy, Dropbox y `nube.ocelotl.cc`, y avisa
-  cuando un enlace no puede servir (YouTube, Vimeo, Instagram, Tenor). El video tiene que ser
-  H.264/MP4.
-- **Cámara:** la webcam (pide permiso).
-- **Pantalla:** otra pestaña, ventana o aplicación, con el botón que aparece al elegirla. Es la
-  forma de proyectar un video de YouTube. Se corta desde la barra del navegador.
-- **Carrusel:** varias imágenes que avanzan con un aplauso. El botón **mic** de la fila
-  enciende el micrófono y la sensibilidad.
-- **Código p5:** un sketch de p5.js pegado tal cual sale del editor de p5 (`function setup()`,
-  `function draw()`). Corre aparte y se usa como textura. `mouseX` no llega: para eso están las
-  lecturas de interacción (`sensor.x`, `sensor.mano_x`).
+- **Grid:** the source of every new surface. It warps exactly the way the content will, so it
+  helps you line the surface up with the object before you give it anything else. The bold
+  lines match the tessellation, the circle makes curvature visible, and the amber mark in the
+  top-left corner tells you whether it ended up rotated or flipped.
+- **Hydra:** each surface has its own code and its own output (o0–o3), shown in its name
+  (`Quad 0 — o0`). Run it with ▶ or **CTRL + Enter**; ■ stops it. With more than four Hydra
+  surfaces, some share an output and therefore their code.
+- **Video** and **Image:** a file from your computer (**File**) or a link. The link field
+  understands what the share button gives you on Giphy and Dropbox, and tells you when a link
+  can't work (YouTube, Vimeo, Instagram, Tenor). Video has to be H.264/MP4.
+- **Camera:** the webcam (asks for permission).
+- **Screen Grab:** another tab, window or application, through the button that appears when
+  you pick it. This is how you project a YouTube video. Stop it from the browser's sharing bar.
+- **Carousel:** several images that advance with a clap. The **mic** button on that row turns
+  on the microphone and its sensitivity.
+- **p5 code:** a p5.js sketch pasted exactly as it comes out of the p5 editor
+  (`function setup()`, `function draw()`). It runs on its own and is used as a texture.
+  `mouseX` doesn't reach it: that's what the interaction readings are for (`sensor.x`,
+  `sensor.hand_x`).
 
-Debajo de la fuente, cada superficie tiene **nivel**, **saturación** y **tinte**, y **parte**:
-qué mitad de la textura muestra (completa, izquierda o derecha), para partir una imagen entre dos
-superficies.
+Under the source, each surface has **level**, **saturation** and **tint**, and **part**: which
+half of the texture it shows (full, left or right), to split one image across two surfaces.
 
-Los archivos de tu computadora (video, imagen, carrusel) no sobreviven a una recarga y hay que
-volver a cargarlos. Los enlaces, el código y la geometría sí.
+Files from your computer (video, image, carousel) don't survive a reload and have to be loaded
+again. Links, code and geometry do.
 
-## Fuera de MiniMapper: tus archivos en Hydra
+## Outside MiniMapper: your files in Hydra
 
-`fuentes.js` lleva dos cosas de MiniMapper al editor de Hydra: tus propias imágenes y videos, y
-los enlaces de Giphy.
+`fuentes.js` brings two things from MiniMapper to the Hydra editor: your own images and videos,
+and Giphy links.
 
 ```js
 await loadScript('https://cdn.jsdelivr.net/gh/EmilioOcelotl/minimapper@v0.1.0/fuentes.js')
-s0.initImage('foto.jpg')
+s0.initImage('photo.jpg')
 s1.initVideo('https://giphy.com/gifs/cat-dancing-3o7aD2saalBwwftBIY')
 src(s0).modulate(src(s1), .1).out()
 ```
 
-Arrastra las imágenes o videos sobre la página y úsalos por su nombre. Se quedan en el navegador
-aunque recargues, pero un enlace compartido de Hydra lleva el código, no los archivos. `files()`
-lista lo guardado y `forget('foto.jpg')` lo borra.
+Drag images or videos onto the page and use them by name. They stay in the browser when you
+reload, but a shared Hydra link carries the code, not the files. `files()` lists what's stored
+and `forget('photo.jpg')` deletes it.
 
-Un collage: tres GIFs de gatos sobre una imagen tuya. En cada `layer`, `mask(shape(4, .9, .01))`
-recorta un rectángulo, `scale` da el tamaño (el segundo número corrige lo ancho, porque Hydra
-estira cada fuente a la forma del lienzo), `rotate` la inclinación y `scrollX`/`scrollY` el lugar.
+A collage: three cat GIFs over an image of yours. In each `layer`, `mask(shape(4, .9, .01))`
+cuts out a rectangle, `scale` sets the size (the second number corrects the width, because
+Hydra stretches every source to the shape of the canvas), `rotate` the tilt and
+`scrollX`/`scrollY` the position.
 
 ```js
 await loadScript('https://cdn.jsdelivr.net/gh/EmilioOcelotl/minimapper@v0.1.0/fuentes.js')
-s0.initImage('foto.jpg')
+s0.initImage('photo.jpg')
 s1.initVideo('https://giphy.com/gifs/cat-friend-deltarune-Zu2IOj2zuMttTR1xLL')
 s2.initVideo('https://giphy.com/gifs/animals-pets-funny-HUZg0XriVSvtNGdd2h')
 s3.initVideo('https://giphy.com/gifs/cat-funny-WXB88TeARFVvi')
@@ -128,116 +132,116 @@ src(s0)
   .out()
 ```
 
-Sin `foto.jpg` en el navegador el fondo queda negro y los gatos se ven igual. Hydra tiene cuatro
-fuentes, así que el collage es de cuatro piezas; en MiniMapper cada pieza es una superficie y no
-hay ese límite.
+Without `photo.jpg` in the browser the background stays black and the cats still show. Hydra
+has four sources, so the collage has four pieces; in MiniMapper each piece is a surface and
+there's no such limit.
 
-## Escenas
+## Scenes
 
-En **escenas** cada miniatura es una composición distinta, con su duración en segundos. **+**
-duplica la actual. ▶ reproduce una vez, ⟳ en bucle y ⇄ al azar, con un fundido entre escenas.
-ESC detiene la reproducción.
+In **scenes**, each thumbnail is a different composition, with its duration in seconds. **+**
+duplicates the current one. ▶ plays once, ⟳ loops and ⇄ shuffles, with a crossfade between
+scenes. ESC stops playback.
 
-## Presentar
+## Output
 
-**Presentar** abre la salida en otra ventana: sólo la imagen, sin panel, sin puntos y sin
-cursor. Llévala al proyector y dale **doble clic** para pantalla completa. La salida sigue lo que
-haces en el editor, también mientras arrastras un punto: en el muro aparece una marca sobre ese
-punto, para saber dónde cae aunque haya video encima.
+**Open output** puts the output in another window: just the image, with no panel, no points
+and no cursor. Drag it to the projector and **double-click** it for fullscreen. The output
+follows what you do in the editor, even while you drag a point: a marker appears on the wall
+over that point, so you know where it lands even with video on top.
 
-Con la salida abierta, el editor dibuja el lienzo a la escala del proyector, con un marco ámbar:
-lo de adentro es lo que se proyecta. Debajo de Presentar se ve el tamaño de la salida, en ámbar si
-no coincide con el que se esperaba.
+With the output open, the editor draws the canvas at the projector's scale, with an amber
+frame: what's inside is what gets projected. Below Open output you can see the output's size,
+in amber if its display doesn't match.
 
-Calibra después de entrar a pantalla completa: los puntos son pixeles de la ventana que proyecta.
+Calibrate after going fullscreen: points are pixels of the window that projects.
 
-## Dos proyectores
+## Two projectors
 
-En la pestaña **salidas**, **2 salidas** reparte un lienzo continuo entre dos proyectores, A a
-la izquierda y B a la derecha, cada uno a 1280×800 o 1920×1080. Presentar se vuelve dos botones,
-uno por ventana.
+In the **outputs** tab, **2 outputs** spreads one continuous canvas across two projectors, A
+on the left and B on the right, each at 1280×800 or 1920×1080. Open output becomes two
+buttons, **A** and **B**, one per window.
 
-- Para una imagen que cruce la costura, pon una superficie en cada región con la misma fuente y
-  **parte** en mitad izquierda y mitad derecha. Con la rejilla se ve si empalma.
-- Cada salida tiene su propio **brillo, contraste, saturación, tono y temperatura**, para igualar
-  dos lámparas distintas. Los patrones de prueba (blanco, gris 50%, barras) se ven en el
-  proyector con la corrección aplicada: pon el gris en las dos y mueve la que se vea distinta.
-- Las dos ventanas comparten el reloj de Hydra. El feedback (`src(o0)`), `Math.random()` y un
-  contador que suma por cuadro no se comparten: con dos proyectores, escribe el tiempo con
-  `time` (`() => time * 0.6` en vez de `() => c += 0.01`).
+- For an image that crosses the seam, put one surface in each region with the same source and
+  set **part** to left half and right half. The grid shows whether they line up.
+- Each output has its own **brightness, contrast, saturation, hue and temperature**, to match two
+  different lamps. The test patterns (white, 50% gray, bars) show on the projector with the
+  correction applied: put gray on both and adjust the one that looks different.
+- Both windows share Hydra's clock. Feedback (`src(o0)`), `Math.random()` and a counter that adds
+  up frame by frame are not shared: with two projectors, write time with `time`
+  (`() => time * 0.6` instead of `() => c += 0.01`).
 
-## Interacción
+## Interaction
 
-La pestaña **interacción** enciende fuentes que producen lecturas de 0 a 1. Nada se graba y nada
-sale de la computadora.
+The **interaction** tab turns on sources that produce readings from 0 to 1. Nothing is recorded
+and nothing leaves the computer.
 
-| Botón | Lecturas |
+| Button | Readings |
 |---|---|
-| **mouse** | `x`, `y`: un punto que arrastras en un recuadro del panel |
-| **cámara** | `cercania`, `cerca` (pasa del umbral), `cara_x`, `movimiento` |
-| **manos** | `mano`, `mano_x`, `mano_y`, y `mano2`, `mano2_x`, `mano2_y` |
-| **silueta** | `presencia`, `silueta_x`, y la máscara de la persona como imagen |
-| **mic** | `volumen` |
+| **mouse** | `x`, `y`: a point you drag inside a box in the panel |
+| **camera** | `proximity`, `near` (past the threshold), `face_x`, `motion` |
+| **hands** | `hand`, `hand_x`, `hand_y`, and `hand2`, `hand2_x`, `hand2_y` |
+| **silhouette** | `presence`, `silhouette_x`, and the person's mask as an image |
+| **mic** | `volume` |
 
-Las lecturas se usan en tres lugares:
+Readings are used in three places:
 
-- **En una superficie:** su selector **señal** mueve el nivel, la saturación o el tinte, con
-  **subida** y **bajada** en segundos. Un video con señal puede correr sólo mientras alguien
-  está cerca y volver al principio cuando se va.
-- **En el código de Hydra o p5:** `sensor.cercania`, `sensor.mano_x`, etc. `rampa('cerca', 3)`
-  da la misma lectura suavizada, 3 s para subir y para bajar (`rampa('cerca', 0.5, 4)` sube en
-  medio segundo y baja en cuatro). La silueta entra a Hydra con `s0.init({ src: silueta })`.
-  Todo tiene también su nombre en inglés: `sensor.proximity`, `sensor.hand_x`,
-  `follow('near', 3)`, `s0.init({ src: silhouette })`. Los dos sirven en el mismo código.
-- **En la sección escena por señal:** pasa a la siguiente escena cuando una lectura cruza un
-  umbral.
+- **On a surface:** its **signal** menu drives level, saturation or tint, with **rise** and
+  **fall** in seconds. A video with a signal can play only while someone is near and go back to
+  the start when they leave.
+- **In Hydra or p5 code:** `sensor.proximity`, `sensor.hand_x`, etc. `follow('near', 3)` gives
+  the same reading smoothed, 3 s to rise and to fall (`follow('near', 0.5, 4)` rises in half a
+  second and falls in four). The silhouette goes into Hydra with `s0.init({ src: silhouette })`.
+  Everything also has a Spanish name (`sensor.cercania`, `rampa('cerca', 3)`, `silueta`), and
+  both work in the same code.
+- **In the scene by signal section:** moves to the next scene when a reading crosses a
+  threshold.
 
-En **sonido**, **+ Pista** agrega un audio (archivo o enlace) que suena desde el editor. Con una
-señal, la lectura decide su volumen o su velocidad.
+In **sound**, **+ Track** adds audio (a file or a link) that plays from the editor. With a
+signal, the reading sets its volume or its speed.
 
-La cámara, las manos y la silueta usan [MediaPipe](https://ai.google.dev/edge/mediapipe), que se
-baja la primera vez que enciendes cada una. El editor tiene que quedar a la vista: minimizado, el
-navegador lo frena y deja de mandar lecturas.
+Camera, hands and silhouette use [MediaPipe](https://ai.google.dev/edge/mediapipe), which is
+downloaded the first time you turn each one on. The editor has to stay visible: if it's
+minimized, the browser slows it down and it stops sending readings.
 
-## Guardar y cargar sesión
+## Saving and loading a session
 
-- **↓ Guardar sesión:** descarga un `.json` con todas las escenas, superficies, código, enlaces
-  y las imágenes cargadas en la escena que está en pantalla.
-- **↑ Cargar sesión:** abre una sesión guardada y **reemplaza** lo que hay en pantalla. Videos,
-  carrusel y cámara se vuelven a cargar a mano.
+- **↓ Save session:** downloads a `.json` with every scene, surface, code, link, and the images
+  loaded in the scene currently on screen.
+- **↑ Load session:** opens a saved session and **replaces** what's on screen. Videos, carousel
+  and camera have to be loaded again by hand.
 
-Todo se guarda solo en el navegador mientras trabajas, también la configuración de salidas.
+Everything is saved in the browser as you work, including the output settings.
 
-## Atajos
+## Shortcuts
 
-| Acción | Atajo |
+| Action | Shortcut |
 |---|---|
-| Entrar / salir del modo edición | **CTRL + SHIFT + H** o clic en ✦ |
-| Ejecutar el código de una superficie | **CTRL + Enter** |
-| Deshacer un movimiento de punto o un cambio de color | **CTRL + Z** |
-| Mover toda la superficie | **M** + clic y arrastra cualquier punto |
-| Cancelar el dibujo / detener la reproducción / silenciar Hydra | **ESC** |
-| Pantalla completa en la salida | doble clic |
+| Switch between edit and perform mode | **CTRL + SHIFT + H** or click ✦ |
+| Run a surface's code | **CTRL + Enter** |
+| Undo a point move or a color change | **CTRL + Z** |
+| Move the whole surface | **M** + click and drag any point |
+| Cancel drawing / stop playback / silence Hydra | **ESC** |
+| Fullscreen on the output | double-click |
 
-## Créditos
+## Credits
 
-MiniMapper se hizo con los grupos de dos laboratorios de [CENTRO](https://centro.edu.mx/).
+MiniMapper was made with the groups of two labs at [CENTRO](https://centro.edu.mx/).
 
-Usa:
+It uses:
 
-- [Hydra](https://hydra.ojack.xyz/), de Olivia Jack
-- [p5.js](https://p5js.org/), de la Processing Foundation
-- [MediaPipe](https://ai.google.dev/edge/mediapipe), de Google
+- [Hydra](https://hydra.ojack.xyz/), by Olivia Jack
+- [p5.js](https://p5js.org/), by the Processing Foundation
+- [MediaPipe](https://ai.google.dev/edge/mediapipe), by Google
 
-Proyecto asistido con Claude Code.
+Developed with the assistance of Claude Code.
 
-## Licencia
+## License
 
-El código va con licencia [GNU AGPL 3.0 o posterior](LICENSE): puedes usarlo, estudiarlo,
-modificarlo y compartirlo, y lo que hagas a partir de él tiene que seguir abierto con la misma
-licencia, también si lo ofreces como página web. La documentación y las imágenes de `assets/`
-van con [CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt): con crédito, y lo que se adapte, con la
-misma licencia. El detalle por archivo está en `REUSE.toml`.
+The code is licensed under the [GNU AGPL 3.0 or later](LICENSE): you can use, study, modify and
+share it, and whatever you build from it has to stay open under the same license, also if you
+offer it as a web page. The documentation and the images in `assets/` are under
+[CC BY-SA 4.0](LICENSES/CC-BY-SA-4.0.txt): with credit, and adaptations under the same license.
+The per-file details are in `REUSE.toml`.
 
-Hydra (AGPL-3.0), p5.js (LGPL-2.1) y MediaPipe (Apache-2.0) se cargan desde CDN, conservan sus
-propias licencias y no se incluyen en este repositorio.
+Hydra (AGPL-3.0), p5.js (LGPL-2.1) and MediaPipe (Apache-2.0) are loaded from a CDN, keep their
+own licenses and are not included in this repository.
