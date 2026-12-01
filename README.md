@@ -2,13 +2,15 @@
 
 # MiniMapper
 
-MiniMapper es una herramienta experimental de videomapping generativo en tiempo real. Dibujas
-superficies, las ajustas sobre un muro o un objeto y les pones Hydra, un sketch de p5, video,
-imagen, cámara u otra ventana de la computadora. Las superficies pueden responder a la cámara, a
-las manos, a la silueta de una persona o al micrófono, y el lienzo puede repartirse entre dos
-proyectores.
+MiniMapper es una herramienta de videomapping que corre directo en el navegador. Es libre y de
+código abierto.
 
-Corre en el navegador, sin cuenta ni instalación: [minimapper.ocelotl.cc](https://minimapper.ocelotl.cc/).
+Dibujas superficies, las ajustas sobre un muro o un objeto y les pones Hydra, un sketch de p5,
+video, imagen, cámara u otra ventana de la computadora. Las superficies pueden responder a la
+cámara, a las manos, a la silueta de una persona o al micrófono, y el lienzo puede repartirse
+entre dos proyectores.
+
+Ábrela en [minimapper.ocelotl.cc](https://minimapper.ocelotl.cc/), sin cuenta ni instalación.
 
 > Funciona mejor en **Chrome** o **Firefox**.
 
@@ -72,7 +74,7 @@ Cada superficie elige su fuente en el menú junto a su nombre:
 - **Hydra:** cada superficie tiene su propio código y su propio output (o0–o3), que aparece en
   el nombre (`Quad 0 — o0`). Ejecuta con ▶ o **CTRL + Enter**; ■ lo detiene. Con más de cuatro
   superficies Hydra, algunas comparten output y por lo tanto código.
-- **Video** e **Imagen:** un archivo de tu computadora (**Cargar**) o un enlace. El campo de
+- **Video** e **Imagen:** un archivo de tu computadora (**Archivo**) o un enlace. El campo de
   enlace entiende lo que da el botón de compartir de Giphy, Dropbox y `nube.ocelotl.cc`, y avisa
   cuando un enlace no puede servir (YouTube, Vimeo, Instagram, Tenor). El video tiene que ser
   H.264/MP4.
@@ -162,7 +164,7 @@ navegador lo frena y deja de mandar lecturas.
 ## Guardar y cargar sesión
 
 - **↓ Guardar sesión:** descarga un `.json` con todas las escenas, superficies, código, enlaces
-  y las imágenes cargadas.
+  y las imágenes cargadas en la escena que está en pantalla.
 - **↑ Cargar sesión:** abre una sesión guardada y **reemplaza** lo que hay en pantalla. Videos,
   carrusel y cámara se vuelven a cargar a mano.
 

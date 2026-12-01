@@ -17,12 +17,12 @@
 const TEXTOS = {
   // Página
   'modo.title':            { es: 'Modo edición / presentación' },
-  'hint':                  { es: '← da clic aquí para iniciar' },
+  'hint':                  { es: '← Clic aquí para iniciar' },
   'info.title':            { es: 'Instrucciones' },
   'cerrar':                { es: 'Cerrar' },
 
   // Bienvenida
-  'bienvenida.lead':       { es: 'Videomapping en el navegador: dibuja superficies, ajústalas sobre un objeto y ponles Hydra, video, imagen o cámara. Sin instalar nada.' },
+  'bienvenida.lead':       { es: 'Con MiniMapper haces videomapping en el navegador: dibujas superficies, las ajustas sobre un objeto y les pones texturas (sketches de Hydra, videos, imágenes o cámara). Sin instalar nada.' },
   'bienvenida.hydra':      { es: 'Funciones de Hydra' },
   'bienvenida.codigo':     { es: 'Código y notas' },
   'bienvenida.ayuda':      { es: 'Instrucciones' },
