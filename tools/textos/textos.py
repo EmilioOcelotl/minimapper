@@ -8,6 +8,10 @@ La tabla por omisión es notas/textos.org (notas/ no entra a git). i18n.js sigue
 única fuente: la tabla es una vista para editar cómodo, en Emacs o en cualquier editor de
 texto. Después de importar, `git diff i18n.js` muestra exactamente qué cambió.
 
+Los textos de hasta LARGO caracteres van en una tabla por sección. Los más largos, debajo,
+en «Textos largos», con un título por clave y cada idioma en párrafo, para leerlos enteros
+sin ensanchar columnas. Importar acepta un texto en cualquiera de los dos lugares.
+
 Sin dependencias: sólo Python 3.
 """
 
@@ -19,12 +23,19 @@ RAIZ = Path(__file__).resolve().parents[2]
 I18N = RAIZ / 'i18n.js'
 TABLA = RAIZ / 'notas' / 'textos.org'
 IDIOMAS = ('es', 'en')
-ANCHO = 60   # columnas de texto en la tabla; org las angosta con #+STARTUP: shrink
+LARGO = 60     # un texto más largo que esto va fuera de la tabla, como párrafo
+RENGLON = 78   # ancho al que se parten esos párrafos
 
 # Una entrada de TEXTOS ocupa una línea:   'clave':   { es: '…', en: '…' },
 ENTRADA = re.compile(r"^(\s*'([\w.]+)':\s*)\{(.*)\},\s*$")
 CAMPO = re.compile(r"(\w+): '((?:[^'\\]|\\.)*)'")
 SECCION = re.compile(r"^\s*// (.+)$")
+
+# En «Textos largos»:   *** clave   y debajo   - es :: texto   (los renglones que siguen, con sangría)
+TITULO_CLAVE = re.compile(r'^\*{3} ([\w.]+)\s*$')
+ITEM = re.compile(r'^- (\w+) ::(?: (.*))?$')
+# Una palabra que al empezar un renglón org leería como otra cosa: viñeta, comentario, tabla, cajón.
+NO_EMPIEZA = re.compile(r'^([-+*#|]|\d+[.)]$|:\w*:$)')
 
 
 def desde_js(s):
@@ -41,6 +52,24 @@ def a_org(s):
 
 def desde_org(s):
     return s.replace('\\vert{}', '|')
+
+
+def partir(prefijo, texto):
+    """El texto en renglones de RENGLON, con sangría de dos espacios después del primero."""
+    if not texto:
+        return [prefijo]
+    renglones, actual = [], [prefijo]
+    for palabra in texto.split(' '):
+        if len(' '.join(actual + [palabra])) > RENGLON and len(actual) > 1:
+            siguiente = [palabra]
+            if NO_EMPIEZA.match(palabra) and len(actual) > 2:
+                siguiente.insert(0, actual.pop())
+            renglones.append(' '.join(actual))
+            actual = [' '] + siguiente   # ' '.join da los dos espacios de sangría
+        else:
+            actual.append(palabra)
+    renglones.append(' '.join(actual))
+    return renglones
 
 
 def leer_js():
@@ -71,29 +100,42 @@ def tabla_org(secciones, entradas):
     total = len(entradas)
     salida = [
         '#+TITLE: Textos de la interfaz',
-        '#+STARTUP: showall shrink',
+        '#+STARTUP: showall',
         '',
         f'{total} textos, generados de i18n.js. Al terminar:',
         '=python3 tools/textos/textos.py importar=, y revisar con =git diff i18n.js=.',
         '',
         '- TAB y S-TAB: celda siguiente y anterior; realinean la tabla.',
-        "- C-c ': edita la celda en su propio buffer (C-c C-c para volver). Para los textos largos.",
-        '- C-c TAB: angosta o ensancha la columna. C-u C-c TAB: ensancha todas.',
-        '- No cambiar la columna clave. Lo que va entre {llaves} lo pone la app.',
-        '- Si la celda en está vacía, la app usa el español. \\vert{} es una barra vertical.',
+        f'- Los textos de más de {LARGO} caracteres van debajo de cada tabla, en «Textos largos».',
+        '  El texto sigue después de =::= y puede ocupar varios renglones, con sangría;',
+        '  M-q lo vuelve a acomodar.',
+        '- No cambiar las claves. Lo que va entre {llaves} lo pone la app.',
+        '- Si en está vacío, la app usa el español. En las tablas, \\vert{} es una barra vertical.',
         '',
     ]
     for titulo, claves in secciones:
-        filas = [('clave', 'es', 'en'), ('', f'<{ANCHO}>', f'<{ANCHO}>')]
-        for clave in claves:
-            t = entradas[clave]['textos']
-            filas.append((clave, a_org(t.get('es', '')), a_org(t.get('en', ''))))
-        anchos = [max(len(f[i]) for f in filas) for i in range(3)]
-        linea = lambda f: '| ' + ' | '.join(c.ljust(anchos[i]) for i, c in enumerate(f)) + ' |'
-        salida += [f'* {titulo}', '', linea(filas[0]),
-                   '|' + '+'.join('-' * (a + 2) for a in anchos) + '|']
-        salida += [linea(f) for f in filas[1:]]
-        salida.append('')
+        salida += [f'* {titulo}', '']
+        largo = lambda c: any(len(t) > LARGO for t in entradas[c]['textos'].values())
+        cortas = [c for c in claves if not largo(c)]
+        largas = [c for c in claves if largo(c)]
+        if cortas:
+            filas = [('clave', 'es', 'en')]
+            for clave in cortas:
+                t = entradas[clave]['textos']
+                filas.append((clave, a_org(t.get('es', '')), a_org(t.get('en', ''))))
+            anchos = [max(len(f[i]) for f in filas) for i in range(3)]
+            linea = lambda f: '| ' + ' | '.join(c.ljust(anchos[i]) for i, c in enumerate(f)) + ' |'
+            salida += [linea(filas[0]), '|' + '+'.join('-' * (a + 2) for a in anchos) + '|']
+            salida += [linea(f) for f in filas[1:]]
+            salida.append('')
+        if largas:
+            salida += ['** Textos largos', '']
+            for clave in largas:
+                t = entradas[clave]['textos']
+                salida.append(f'*** {clave}')
+                for idioma in IDIOMAS:
+                    salida += partir(f'- {idioma} ::', t.get(idioma, ''))
+                salida.append('')
     return '\n'.join(salida)
 
 
@@ -116,10 +158,38 @@ def exportar(ruta):
 
 
 def leer_tabla(texto):
-    """{clave: {'es': …, 'en': …}} de todas las tablas del archivo."""
+    """{clave: {'es': …, 'en': …}} de las tablas y de los textos largos del archivo."""
     tabla = {}
-    for n, linea in enumerate(texto.split('\n'), 1):
-        linea = linea.strip()
+    larga = None     # la clave de «*** clave», mientras se leen sus párrafos
+    campo = None     # el idioma cuyo párrafo sigue en el renglón de abajo
+    for n, original in enumerate(texto.split('\n'), 1):
+        linea = original.strip()
+        m = TITULO_CLAVE.match(original)
+        if m:
+            larga, campo = m.group(1), None
+            if larga in tabla:
+                sys.exit(f'línea {n}: la clave {larga} está dos veces')
+            tabla[larga] = {}
+            continue
+        if original.startswith('*'):
+            larga = campo = None
+            continue
+        if larga:
+            m = ITEM.match(original)
+            if m:
+                campo = m.group(1)
+                if campo not in IDIOMAS or campo in tabla[larga]:
+                    sys.exit(f'línea {n}: en {larga}, «{campo}» no es un idioma o está dos veces '
+                             f'(son {" y ".join(IDIOMAS)}):\n  {original}')
+                tabla[larga][campo] = (m.group(2) or '').strip()
+            elif campo and linea and original[0] in ' \t':
+                tabla[larga][campo] = (tabla[larga][campo] + ' ' + linea).strip()
+            elif linea:
+                sys.exit(f'línea {n}: en {larga} sólo van «- es ::» y «- en ::», y lo que sigue '
+                         f'a cada uno con sangría:\n  {original}')
+            else:
+                campo = None
+            continue
         if not linea.startswith('|') or linea.startswith('|-'):
             continue
         celdas = [c.strip() for c in linea.strip('|').split('|')]
@@ -132,7 +202,7 @@ def leer_tabla(texto):
         if clave in tabla:
             sys.exit(f'línea {n}: la clave {clave} está dos veces')
         tabla[clave] = {k: desde_org(v) for k, v in (('es', es), ('en', en)) if v}
-    return tabla
+    return {c: {k: v for k, v in t.items() if v} for c, t in tabla.items()}
 
 
 def importar(ruta):
