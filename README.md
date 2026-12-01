@@ -94,6 +94,22 @@ superficies.
 Los archivos de tu computadora (video, imagen, carrusel) no sobreviven a una recarga y hay que
 volver a cargarlos. Los enlaces, el código y la geometría sí.
 
+## Fuera de MiniMapper: tus archivos en Hydra
+
+`fuentes.js` lleva dos cosas de MiniMapper al editor de Hydra: tus propias imágenes y videos, y
+los enlaces de Giphy.
+
+```js
+await loadScript('https://cdn.jsdelivr.net/gh/EmilioOcelotl/minimapper@v0.1.0/fuentes.js')
+s0.initImage('foto.jpg')
+s1.initVideo('https://giphy.com/gifs/cat-dancing-3o7aD2saalBwwftBIY')
+src(s0).modulate(src(s1), .1).out()
+```
+
+Arrastra las imágenes o videos sobre la página y úsalos por su nombre. Se quedan en el navegador
+aunque recargues, pero un enlace compartido de Hydra lleva el código, no los archivos. `files()`
+lista lo guardado y `forget('foto.jpg')` lo borra.
+
 ## Escenas
 
 En **escenas** cada miniatura es una composición distinta, con su duración en segundos. **+**
