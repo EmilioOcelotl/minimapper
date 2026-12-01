@@ -3,7 +3,7 @@
 //
 // MiniMapper sources for Hydra: your own images and videos, and share links, as Hydra sources.
 //
-//   await loadScript('https://minimapper.ocelotl.cc/fuentes.js')
+//   await loadScript('https://cdn.jsdelivr.net/gh/EmilioOcelotl/minimapper@v0.1.0/fuentes.js')
 //
 //   // drag cat.jpg and loop.mp4 onto the page: they stay in this browser
 //   s0.initImage('cat.jpg')
