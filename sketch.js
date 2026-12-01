@@ -125,6 +125,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadFromLocalStorage();
   if (!SALIDA) {
     pistas.forEach(p => { if (p.url) prepararAudioPista(p, p.url); });
+    renderMontaje();   // el primer DOMContentLoaded la dibujó antes de leer el montaje guardado
     renderPistas();
     renderEscenaSenal();
     iniciarEquipos();
