@@ -110,6 +110,28 @@ Arrastra las imágenes o videos sobre la página y úsalos por su nombre. Se que
 aunque recargues, pero un enlace compartido de Hydra lleva el código, no los archivos. `files()`
 lista lo guardado y `forget('foto.jpg')` lo borra.
 
+Un collage: tres GIFs de gatos sobre una imagen tuya. En cada `layer`, `mask(shape(4, .9, .01))`
+recorta un rectángulo, `scale` da el tamaño (el segundo número corrige lo ancho, porque Hydra
+estira cada fuente a la forma del lienzo), `rotate` la inclinación y `scrollX`/`scrollY` el lugar.
+
+```js
+await loadScript('https://cdn.jsdelivr.net/gh/EmilioOcelotl/minimapper@v0.1.0/fuentes.js')
+s0.initImage('foto.jpg')
+s1.initVideo('https://giphy.com/gifs/cat-friend-deltarune-Zu2IOj2zuMttTR1xLL')
+s2.initVideo('https://giphy.com/gifs/animals-pets-funny-HUZg0XriVSvtNGdd2h')
+s3.initVideo('https://giphy.com/gifs/cat-funny-WXB88TeARFVvi')
+
+src(s0)
+  .layer(src(s1).mask(shape(4, .9, .01)).scale(.5, .56).rotate(.08).scrollX(.25).scrollY(.15))
+  .layer(src(s2).mask(shape(4, .9, .01)).scale(.4, .56).rotate(-.06).scrollX(-.25).scrollY(.2))
+  .layer(src(s3).mask(shape(4, .9, .01)).scale(.55, .45).rotate(.04).scrollY(-.18))
+  .out()
+```
+
+Sin `foto.jpg` en el navegador el fondo queda negro y los gatos se ven igual. Hydra tiene cuatro
+fuentes, así que el collage es de cuatro piezas; en MiniMapper cada pieza es una superficie y no
+hay ese límite.
+
 ## Escenas
 
 En **escenas** cada miniatura es una composición distinta, con su duración en segundos. **+**
