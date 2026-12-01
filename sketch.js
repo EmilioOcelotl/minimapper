@@ -892,6 +892,10 @@ for (const [en, es] of Object.entries(ALIAS_LECTURAS)) {
     enumerable: false,
   });
 }
+// En la interfaz en inglés, cada lectura se muestra con su alias (proximity); el valor de los
+// selectores y lo que se guarda siguen en español.
+const LECTURA_EN = Object.fromEntries(Object.entries(ALIAS_LECTURAS).map(([en, es]) => [es, en]));
+function nombreLectura(k) { return (idioma === 'en' && LECTURA_EN[k]) || k; }
 const SENSOR_CANAL = 'minimapper-lecturas';
 let canalSensor = null;
 
@@ -987,7 +991,7 @@ setInterval(() => {
   const vivo = sensorVivo();
   el.classList.toggle('vivo', vivo);
   el.textContent = vivo
-    ? tr('senal.estado.vivo', { lecturas: claves.map(k => `${k} ${sensor[k].toFixed(2)}`).join(' · ') })
+    ? tr('senal.estado.vivo', { lecturas: claves.map(k => `${nombreLectura(k)} ${sensor[k].toFixed(2)}`).join(' · ') })
     : tr(sensorUltimo ? 'senal.estado.ninguna' : 'senal.estado.apagado');
   quads.forEach((q, i) => {
     const out = document.getElementById(`color-rampa-${i}`);
@@ -1428,6 +1432,24 @@ function normalizarEscenaSenal(e) {
   return { senal: (e && typeof e.senal === 'string') ? e.senal : '', umbral: umbral > 0 && umbral < 1 ? umbral : 0.5 };
 }
 
+// El selector de la bienvenida. Lo fijo de index.html lo vuelve a llenar aplicarIdioma();
+// lo que pintan las plantillas hay que volver a dibujarlo. Un ?lang= en la dirección se quita,
+// para que al recargar mande lo elegido.
+function cambiarIdioma(nuevo) {
+  if (!IDIOMAS.includes(nuevo) || nuevo === idioma) return;
+  idioma = nuevo;
+  try { localStorage.setItem('minimapper_idioma', idioma); } catch (e) {}
+  const url = new URL(location.href);
+  if (url.searchParams.has('lang')) { url.searchParams.delete('lang'); history.replaceState(null, '', url); }
+  aplicarIdioma();
+  renderQuadList();
+  renderSceneStrip();
+  renderMontaje();
+  renderPistas();
+  renderEscenaSenal();
+  renderEquipos();
+}
+
 function renderEscenaSenal() {
   const el = document.getElementById('escena-senal');
   if (!el || SALIDA) return;
@@ -1436,13 +1458,13 @@ function renderEscenaSenal() {
       <label>${tr('senal')}<select onchange="setEscenaSenal('senal', this.value)">
         <option value="" ${!k ? 'selected' : ''}>${tr('escena.senal.ninguna')}</option>
         ${[...new Set([...Object.keys(sensor), ...(k ? [k] : [])])].map(n =>
-          `<option value="${n}" ${k === n ? 'selected' : ''}>${n}</option>`).join('')}
+          `<option value="${n}" ${k === n ? 'selected' : ''}>${nombreLectura(n)}</option>`).join('')}
       </select><output id="escena-senal-valor"></output></label>
       ${k ? `<label>${tr('umbral')}<input type="range" min="0.05" max="0.95" step="0.01" value="${escenaSenal.umbral}"
         oninput="setEscenaSenal('umbral', this.value)" onchange="saveToLocalStorage()"><output id="escena-senal-umbral">${escenaSenal.umbral.toFixed(2)}</output></label>` : ''}
     </div>
     <p class="montaje-nota">${k
-      ? tr('escena.senal.nota', { senal: k, s: ESCENA_ESPERA / 1000 })
+      ? tr('escena.senal.nota', { senal: nombreLectura(k), s: ESCENA_ESPERA / 1000 })
       : tr('escena.senal.vacia')}</p>`;
 }
 
@@ -1705,7 +1727,7 @@ function renderPistas() {
         <label>${tr('senal')}<select onchange="setPista(${i},'senal',this.value)">
           <option value="" ${!k ? 'selected' : ''}>${tr('pista.siempre')}</option>
           ${[...new Set([...Object.keys(sensor), ...(k ? [k] : [])])].map(n =>
-            `<option value="${n}" ${k === n ? 'selected' : ''}>${n}</option>`).join('')}
+            `<option value="${n}" ${k === n ? 'selected' : ''}>${nombreLectura(n)}</option>`).join('')}
         </select><output id="pista-nivel-${i}" title="${tr('pista.ahora')}">—</output></label>
         ${k ? `<label title="${tr('pista.mueve.title')}">${tr('pista.mueve')}<select onchange="setPista(${i},'mueve',this.value)">
           <option value="volumen" ${p.mueve !== 'velocidad' ? 'selected' : ''}>${tr('pista.mueve.volumen')}</option>
@@ -1822,7 +1844,7 @@ function pintarEquipo() {
   if (!e) return;
   document.querySelectorAll('#equipos .equipo-usa [data-fuente]').forEach(s => s.classList.toggle('encendida', fuenteEncendida(s.dataset.fuente)));
   const out = document.getElementById('equipo-lecturas');
-  if (out) out.textContent = (e.lecturas || []).map(k => `${k} ${(sensor[k] ?? 0).toFixed(2)}`).join(' · ');
+  if (out) out.textContent = (e.lecturas || []).map(k => `${nombreLectura(k)} ${(sensor[k] ?? 0).toFixed(2)}`).join(' · ');
 }
 
 // --- EDITOR → SALIDA: EL CANAL ---
@@ -3505,7 +3527,7 @@ function renderQuadList() {
         <label>${tr('senal')}<select onchange="setQuadSenal(${i}, this.value)">
           <option value="" ${!c.senal ? 'selected' : ''}>${tr('senal.manual')}</option>
           ${[...new Set([...Object.keys(sensor), ...(c.senal ? [c.senal] : [])])].map(k =>
-            `<option value="${k}" ${c.senal === k ? 'selected' : ''}>${k}</option>`).join('')}
+            `<option value="${k}" ${c.senal === k ? 'selected' : ''}>${nombreLectura(k)}</option>`).join('')}
         </select>${c.senal ? `<output id="color-rampa-${i}" title="${tr('senal.aplicado')}">${(c.rampa ?? 0).toFixed(2)}</output>` : '<span></span>'}</label>
         ${c.senal ? `
         <label>${tr('destino')}<select onchange="setQuadDestino(${i}, this.value)">

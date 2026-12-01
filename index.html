@@ -41,6 +41,11 @@
   <div id="welcome">
     <div id="welcome-box">
       <button class="close-welcome" onclick="closeWelcome()" data-i18n-title="cerrar">×</button>
+      <!-- Cada idioma con su propio nombre, sin traducir: es lo que busca quien no lee el otro -->
+      <div class="welcome-idioma" role="group" data-i18n-aria="idioma">
+        <button data-idioma="es" onclick="cambiarIdioma('es')" lang="es">español</button>
+        <button data-idioma="en" onclick="cambiarIdioma('en')" lang="en">English</button>
+      </div>
       <h2>MiniMapper</h2>
       <p class="welcome-lead" data-i18n="bienvenida.lead"></p>
 
@@ -214,7 +219,7 @@
       sesiones anteriores en el nuevo sitio.</span>
     <button onclick="saveSession()">↓ Guardar sesión</button>
     <a href="https://minimapper.ocelotl.cc/" target="_blank" rel="noopener">Vámonos ↗</a>
-    <button class="cerrar" onclick="cerrarMudanza()" title="Cerrar">×</button>
+    <button class="cerrar" onclick="cerrarMudanza()" data-i18n-title="cerrar">×</button>
   </div>
 
   <!-- Con dos salidas: la letra de cada marco en el editor y, en la salida, en grande -->
