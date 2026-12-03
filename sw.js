@@ -12,7 +12,7 @@
 // Para forzar que todos reciban una versión nueva de los archivos, sube
 // CACHE_VERSION. El activate borra los cachés viejos.
 
-const CACHE_VERSION = 'minimapper-v48';
+const CACHE_VERSION = 'minimapper-v49';
 
 // Archivos locales que se precachean al instalar. Rutas relativas para que
 // funcione tanto en la raíz como en un subdirectorio (GitHub Pages: /minimapper/).
@@ -28,6 +28,8 @@ const APP_SHELL = [
   './equipos.js',
   './assets/img/minimapperBanner.png',
   './assets/img/minimapperCaptura.png',
+  './assets/img/favicon.ico',
+  './assets/img/apple-touch-icon.png',
 ];
 
 // Dependencias de CDN. Se intentan precachear, pero si fallan (CDN caído,
