@@ -17,6 +17,12 @@ to install.
 
 > Works best in **Chrome** or **Firefox**.
 
+## Nine steps
+
+![The nine steps of MiniMapper as a freeform shape: open, draw, calibrate, choose a source, change the texture, open output, adjust on the wall, make it react, save](/assets/img/minimapper-pasos-en.png)
+
+The [examples](examples/) are sessions that start at these steps.
+
 ## Running it on your computer
 
 There is no build step and no dependencies. Clone the repository and serve the folder:
