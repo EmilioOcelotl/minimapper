@@ -23,6 +23,17 @@ const TEXTOS = {
 
   // Bienvenida
   'bienvenida.lead':       { es: 'MiniMapper es una herramienta de videomapping que corre directo en el navegador. Es libre y de código abierto.', en: 'MiniMapper is a projection mapping tool that runs directly in the browser. It is free and open-source.' },
+  'ejemplos.titulo':       { es: 'Empieza con un ejemplo', en: 'Start with an example' },
+  'ejemplos.01':           { es: 'Calibrar', en: 'Calibrate' },
+  'ejemplos.02':           { es: 'Fuentes', en: 'Sources' },
+  'ejemplos.03':           { es: 'Textura', en: 'Texture' },
+  'ejemplos.04':           { es: 'Dos proyectores', en: 'Two projectors' },
+  'ejemplos.05':           { es: 'Reaccionar', en: 'React' },
+  'ejemplos.paso':         { es: 'paso', en: 'step' },
+  'ejemplos.pasos':        { es: 'pasos', en: 'steps' },
+  'ejemplos.diagrama':     { es: 'Los nueve pasos', en: 'The nine steps' },
+  'ejemplos.reemplazar':   { es: 'El ejemplo reemplaza lo que hay en pantalla. ¿Seguir? (Guardar sesión lo conserva en un archivo)', en: 'The example replaces what is on screen. Go on? (Save session keeps it in a file)' },
+  'ejemplos.error':        { es: 'No se pudo abrir el ejemplo. Abierta desde un archivo (file://), la página no los alcanza: sírvela o usa minimapper.ocelotl.cc.', en: 'The example could not be opened. Opened from a file (file://), the page cannot reach them: serve it or use minimapper.ocelotl.cc.' },
   'bienvenida.hydra':      { es: 'Funciones de Hydra', en: 'Hydra functions' },
   'bienvenida.codigo':     { es: 'Código y notas', en: 'Code and notes' },
   'bienvenida.ayuda':      { es: 'Instrucciones', en: 'Instructions' },

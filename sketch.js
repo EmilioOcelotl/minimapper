@@ -82,6 +82,49 @@ function closeWelcome() {
   }
 }
 
+// Ejemplos (examples/, 2026-12-03): cinco sesiones que siguen el diagrama de los nueve pasos.
+// Se abren desde la bienvenida o con ?example=01-calibrate en la dirección, que es lo que
+// lleva un QR. Reemplazan lo que hay, como Cargar sesión: si ya había algo, se pregunta.
+const EJEMPLOS = ['01-calibrate', '02-sources', '03-texture', '04-two-projectors', '05-react'];
+
+function hayTrabajo() {
+  return quads.length > 0 || scenes.length > 1 || scenes.some(s => (s.quads || []).length > 0);
+}
+
+async function abrirEjemplo(nombre) {
+  if (!EJEMPLOS.includes(nombre)) return;
+  if (hayTrabajo() && !confirm(tr('ejemplos.reemplazar'))) return;
+  let sesion;
+  try {
+    const res = await fetch(`examples/${nombre}.json`);
+    if (!res.ok) throw new Error(res.status);
+    sesion = await res.json();
+  } catch (e) {
+    alert(tr('ejemplos.error'));
+    return;
+  }
+  applySession(sesion);
+  closeWelcome();
+  if (!uiVisible) toggleEditMode();
+}
+
+// Desde setup(), cuando p5 ya puede crear vectores. El parámetro se quita de la dirección:
+// si no, recargar volvería a abrir el ejemplo encima de lo que se hizo con él.
+function abrirEjemploDeDireccion() {
+  if (SALIDA) return;
+  const url = new URL(location.href);
+  const nombre = url.searchParams.get('example');
+  if (nombre === null) return;
+  url.searchParams.delete('example');
+  history.replaceState(null, '', url);
+  abrirEjemplo(nombre);
+}
+
+// El diagrama en el idioma de la interfaz.
+function rutaPasos() {
+  return idioma === 'es' ? 'assets/img/minimapper-pasos.png' : 'assets/img/minimapper-pasos-en.png';
+}
+
 // Mudanza (2026-11-30). El navegador guarda localStorage por origen: lo hecho en
 // github.io no aparece en minimapper.ocelotl.cc. En el origen viejo, una franja
 // ofrece llevarse la sesión. Se retira con github.io.
@@ -2617,6 +2660,7 @@ function setup() {
 
   _applySceneData(scenes[currentSceneIndex]);
   renderSceneStrip();
+  abrirEjemploDeDireccion();
 }
 
 function draw() {

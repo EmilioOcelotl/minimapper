@@ -637,6 +637,31 @@ select option {
 #welcome-box .welcome-recursos a b { font-weight: inherit; }   /* el texto traducible (data-i18n) */
 #welcome-box .welcome-recursos a:hover { background: rgba(255, 255, 255, 0.05); }
 
+/* Ejemplos: botones con la forma de las filas de recursos; abren en la misma ventana (→) */
+#welcome-box .welcome-sub {
+  margin: 16px 0 0;
+  color: rgba(255, 255, 255, 0.55);
+}
+.welcome-ejemplos { margin-top: 6px; }
+#welcome-box .welcome-ejemplos button {
+  display: flex;
+  width: 100%;
+  gap: 12px;
+  padding: 9px 2px;
+  margin: 0;
+  background: none;
+  border: none;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#welcome-box .welcome-ejemplos button::after { content: '→'; color: rgba(255, 255, 255, 0.4); }
+#welcome-box .welcome-ejemplos button b { font-weight: inherit; }
+#welcome-box .welcome-ejemplos button span { margin-left: auto; color: rgba(255, 255, 255, 0.35); }
+#welcome-box .welcome-ejemplos button i { font-style: normal; }
+#welcome-box .welcome-ejemplos button:hover { background: rgba(255, 255, 255, 0.05); }
+
 #welcome-ayuda { margin-top: 14px; }
 
 #welcome-ayuda summary {

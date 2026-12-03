@@ -53,6 +53,17 @@
       <h2>MiniMapper</h2>
       <p class="welcome-lead" data-i18n="bienvenida.lead"></p>
 
+      <!-- Ejemplos (examples/): siguen el diagrama de los nueve pasos. Ver abrirEjemplo() -->
+      <p class="welcome-sub" data-i18n="ejemplos.titulo"></p>
+      <ul class="welcome-recursos welcome-ejemplos">
+        <li><button onclick="abrirEjemplo('01-calibrate')"><b data-i18n="ejemplos.01"></b> <span><i data-i18n="ejemplos.pasos"></i> 2 · 3</span></button></li>
+        <li><button onclick="abrirEjemplo('02-sources')"><b data-i18n="ejemplos.02"></b> <span><i data-i18n="ejemplos.paso"></i> 4</span></button></li>
+        <li><button onclick="abrirEjemplo('03-texture')"><b data-i18n="ejemplos.03"></b> <span><i data-i18n="ejemplos.paso"></i> 5</span></button></li>
+        <li><button onclick="abrirEjemplo('04-two-projectors')"><b data-i18n="ejemplos.04"></b> <span><i data-i18n="ejemplos.pasos"></i> 6 · 7</span></button></li>
+        <li><button onclick="abrirEjemplo('05-react')"><b data-i18n="ejemplos.05"></b> <span><i data-i18n="ejemplos.paso"></i> 8</span></button></li>
+        <li><a href="assets/img/minimapper-pasos.png" target="_blank" rel="noopener" onclick="this.href = rutaPasos()"><b data-i18n="ejemplos.diagrama"></b></a></li>
+      </ul>
+
       <!-- Recursos: los del grupo (equipos.js, RECURSOS) se agregan arriba con ?equipos=<grupo> -->
       <ul class="welcome-recursos">
         <li id="welcome-curso" hidden></li>
