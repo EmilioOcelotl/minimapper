@@ -2,6 +2,8 @@
 
 # Ejemplos
 
+![Los nueve pasos de MiniMapper como una forma libre: abre, dibuja, calibra, elige la fuente, cambia la textura, presenta, ajusta en el muro, haz que reaccione, guarda](../assets/img/minimapper-pasos.png)
+
 Cinco sesiones que siguen los nueve pasos de MiniMapper. Cada una empieza en un paso y te deja
 algo para cambiar. Para abrir una, baja el `.json` y usa **↑ Cargar sesión**: reemplaza lo
 que hay en pantalla, así que guarda primero lo tuyo.
