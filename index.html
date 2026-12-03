@@ -73,15 +73,14 @@
 
       <details id="welcome-ayuda">
         <summary data-i18n="bienvenida.ayuda"></summary>
-        <p data-i18n="ayuda.quads"></p>
-        <p data-i18n="ayuda.mapear"></p>
-        <p data-i18n="ayuda.rejilla"></p>
-        <p data-i18n="ayuda.fuente"></p>
-        <p data-i18n="ayuda.pantalla"></p>
-        <p data-i18n="ayuda.presentar"></p>
-        <p data-i18n="ayuda.interaccion"></p>
-        <p data-i18n="ayuda.atajos"></p>
-        <p data-i18n="ayuda.guardar"></p>
+        <!-- Sólo lo que no se ve en la interfaz: el recorrido está en el diagrama y en los ejemplos,
+             y cada control explica lo suyo en su title -->
+        <p data-i18n="ayuda.dibujar"></p>
+        <p data-i18n="ayuda.puntos"></p>
+        <p data-i18n="ayuda.mover"></p>
+        <p data-i18n="ayuda.codigo"></p>
+        <p data-i18n="ayuda.teclas"></p>
+        <p data-i18n="ayuda.guardado"></p>
       </details>
 
       <p class="welcome-nota" data-i18n="bienvenida.navegador"></p>
@@ -126,8 +125,8 @@
     <div class="panel-section superficies">
       <div class="section-label" data-i18n="superficies"></div>
       <div class="section-actions">
-        <button id="add-quad-btn" onclick="startDrawingQuad()" data-i18n="quad.nuevo"></button>
-        <button id="add-freeform-btn" onclick="startDrawingFreeform()" data-i18n="libre.nuevo"></button>
+        <button id="add-quad-btn" onclick="startDrawingQuad()" data-i18n="quad.nuevo" data-i18n-title="quad.nuevo.title"></button>
+        <button id="add-freeform-btn" onclick="startDrawingFreeform()" data-i18n="libre.nuevo" data-i18n-title="libre.nuevo.title"></button>
       </div>
       <div id="quad-list"></div>
     </div>

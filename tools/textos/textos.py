@@ -149,7 +149,10 @@ def exportar(ruta):
     nuevo = tabla_org(secciones, entradas)
     if ruta.exists() and '--forzar' not in sys.argv:
         viejo = ruta.read_text(encoding='utf-8')
-        if viejo != nuevo and leer_tabla(viejo) != {c: e['textos'] for c, e in entradas.items()}:
+        # Cambió la tabla si un texto que está en los dos lados es distinto. Una clave que sólo
+        # está en i18n.js es nueva en el código, y una que sólo está en la tabla se borró allá.
+        tabla = leer_tabla(viejo)
+        if viejo != nuevo and any(c in entradas and entradas[c]['textos'] != t for c, t in tabla.items()):
             sys.exit(f'{ruta} tiene cambios que no están en i18n.js. Impórtalos primero, '
                      'o vuelve a exportar con --forzar para descartarlos.')
     ruta.parent.mkdir(parents=True, exist_ok=True)
