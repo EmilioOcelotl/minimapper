@@ -1,0 +1,95 @@
+{
+  "version": 2,
+  "scenes": [
+    {
+      "id": 1,
+      "duration_s": 30,
+      "hydraCode": "",
+      "quads": [
+        {
+          "kind": "quad",
+          "points": [
+            {
+              "x": -420,
+              "y": -240
+            },
+            {
+              "x": -240,
+              "y": -225
+            },
+            {
+              "x": -60,
+              "y": -210
+            },
+            {
+              "x": -430,
+              "y": -10
+            },
+            {
+              "x": -250,
+              "y": 5
+            },
+            {
+              "x": -70,
+              "y": 20
+            },
+            {
+              "x": -440,
+              "y": 220
+            },
+            {
+              "x": -260,
+              "y": 235
+            },
+            {
+              "x": -80,
+              "y": 250
+            }
+          ],
+          "sourceType": "grid"
+        },
+        {
+          "kind": "freeform",
+          "vertices": [
+            {
+              "x": 230,
+              "y": -230
+            },
+            {
+              "x": 420,
+              "y": -100
+            },
+            {
+              "x": 380,
+              "y": 190
+            },
+            {
+              "x": 130,
+              "y": 240
+            },
+            {
+              "x": 60,
+              "y": -40
+            }
+          ],
+          "sourceType": "grid"
+        }
+      ]
+    }
+  ],
+  "currentSceneIndex": 0,
+  "playbackMode": "once",
+  "montaje": {
+    "n": 1,
+    "res": [
+      "ventana",
+      "1920x1080"
+    ],
+    "hydra": "alta"
+  },
+  "pistas": [],
+  "escenaSenal": {
+    "senal": "",
+    "umbral": 0.5
+  }
+}

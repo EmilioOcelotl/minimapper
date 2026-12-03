@@ -1,0 +1,198 @@
+{
+  "version": 2,
+  "scenes": [
+    {
+      "id": 1,
+      "duration_s": 30,
+      "hydraCode": "",
+      "quads": [
+        {
+          "kind": "quad",
+          "points": [
+            {
+              "x": -420,
+              "y": -250
+            },
+            {
+              "x": -220,
+              "y": -250
+            },
+            {
+              "x": -20,
+              "y": -250
+            },
+            {
+              "x": -420,
+              "y": -132
+            },
+            {
+              "x": -220,
+              "y": -132
+            },
+            {
+              "x": -20,
+              "y": -132
+            },
+            {
+              "x": -420,
+              "y": -15
+            },
+            {
+              "x": -220,
+              "y": -15
+            },
+            {
+              "x": -20,
+              "y": -15
+            }
+          ],
+          "sourceType": "image",
+          "sourceUrl": "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/The_Great_Wave_off_Kanagawa.jpg/1280px-The_Great_Wave_off_Kanagawa.jpg"
+        },
+        {
+          "kind": "quad",
+          "points": [
+            {
+              "x": 20,
+              "y": -250
+            },
+            {
+              "x": 220,
+              "y": -250
+            },
+            {
+              "x": 420,
+              "y": -250
+            },
+            {
+              "x": 20,
+              "y": -132
+            },
+            {
+              "x": 220,
+              "y": -132
+            },
+            {
+              "x": 420,
+              "y": -132
+            },
+            {
+              "x": 20,
+              "y": -15
+            },
+            {
+              "x": 220,
+              "y": -15
+            },
+            {
+              "x": 420,
+              "y": -15
+            }
+          ],
+          "sourceType": "video",
+          "sourceUrl": "https://media.giphy.com/media/WXB88TeARFVvi/giphy.mp4"
+        },
+        {
+          "kind": "quad",
+          "points": [
+            {
+              "x": -420,
+              "y": 15
+            },
+            {
+              "x": -220,
+              "y": 15
+            },
+            {
+              "x": -20,
+              "y": 15
+            },
+            {
+              "x": -420,
+              "y": 132
+            },
+            {
+              "x": -220,
+              "y": 132
+            },
+            {
+              "x": -20,
+              "y": 132
+            },
+            {
+              "x": -420,
+              "y": 250
+            },
+            {
+              "x": -220,
+              "y": 250
+            },
+            {
+              "x": -20,
+              "y": 250
+            }
+          ],
+          "sourceType": "p5",
+          "p5Code": "function setup() {\n  createCanvas(512, 512);\n  stroke(255);\n  strokeWeight(3);\n}\n\nfunction draw() {\n  background(0, 40);\n  // lines that turn around the centre: change 12, then CTRL+Enter\n  translate(width / 2, height / 2);\n  for (let i = 0; i < 12; i++) {\n    rotate(TWO_PI / 12 + frameCount * 0.0005);\n    line(40, 0, 220, 60 * sin(frameCount * 0.03 + i));\n  }\n}"
+        },
+        {
+          "kind": "quad",
+          "points": [
+            {
+              "x": 20,
+              "y": 15
+            },
+            {
+              "x": 220,
+              "y": 15
+            },
+            {
+              "x": 420,
+              "y": 15
+            },
+            {
+              "x": 20,
+              "y": 132
+            },
+            {
+              "x": 220,
+              "y": 132
+            },
+            {
+              "x": 420,
+              "y": 132
+            },
+            {
+              "x": 20,
+              "y": 250
+            },
+            {
+              "x": 220,
+              "y": 250
+            },
+            {
+              "x": 420,
+              "y": 250
+            }
+          ],
+          "sourceType": "grid"
+        }
+      ]
+    }
+  ],
+  "currentSceneIndex": 0,
+  "playbackMode": "once",
+  "montaje": {
+    "n": 1,
+    "res": [
+      "ventana",
+      "1920x1080"
+    ],
+    "hydra": "alta"
+  },
+  "pistas": [],
+  "escenaSenal": {
+    "senal": "",
+    "umbral": 0.5
+  }
+}

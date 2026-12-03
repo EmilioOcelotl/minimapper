@@ -1,0 +1,222 @@
+{
+  "version": 2,
+  "scenes": [
+    {
+      "id": 1,
+      "duration_s": 30,
+      "hydraCode": "",
+      "quads": [
+        {
+          "kind": "quad",
+          "points": [
+            {
+              "x": -1700,
+              "y": -420
+            },
+            {
+              "x": -890,
+              "y": -420
+            },
+            {
+              "x": -80,
+              "y": -420
+            },
+            {
+              "x": -1700,
+              "y": 0
+            },
+            {
+              "x": -890,
+              "y": 0
+            },
+            {
+              "x": -80,
+              "y": 0
+            },
+            {
+              "x": -1700,
+              "y": 420
+            },
+            {
+              "x": -890,
+              "y": 420
+            },
+            {
+              "x": -80,
+              "y": 420
+            }
+          ],
+          "sourceType": "grid",
+          "recorte": {
+            "u0": 0,
+            "u1": 0.5
+          }
+        },
+        {
+          "kind": "quad",
+          "points": [
+            {
+              "x": 80,
+              "y": -420
+            },
+            {
+              "x": 890,
+              "y": -420
+            },
+            {
+              "x": 1700,
+              "y": -420
+            },
+            {
+              "x": 80,
+              "y": 0
+            },
+            {
+              "x": 890,
+              "y": 0
+            },
+            {
+              "x": 1700,
+              "y": 0
+            },
+            {
+              "x": 80,
+              "y": 420
+            },
+            {
+              "x": 890,
+              "y": 420
+            },
+            {
+              "x": 1700,
+              "y": 420
+            }
+          ],
+          "sourceType": "grid",
+          "recorte": {
+            "u0": 0.5,
+            "u1": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "duration_s": 30,
+      "hydraCode": "",
+      "quads": [
+        {
+          "kind": "quad",
+          "points": [
+            {
+              "x": -1700,
+              "y": -420
+            },
+            {
+              "x": -890,
+              "y": -420
+            },
+            {
+              "x": -80,
+              "y": -420
+            },
+            {
+              "x": -1700,
+              "y": 0
+            },
+            {
+              "x": -890,
+              "y": 0
+            },
+            {
+              "x": -80,
+              "y": 0
+            },
+            {
+              "x": -1700,
+              "y": 420
+            },
+            {
+              "x": -890,
+              "y": 420
+            },
+            {
+              "x": -80,
+              "y": 420
+            }
+          ],
+          "sourceType": "hydra",
+          "hydraCode": "// one texture across both projectors\nosc(30, 0.05, 1.4)\n  .modulate(noise(2), 0.2)\n  .out(o0)",
+          "hydraOutput": 0,
+          "recorte": {
+            "u0": 0,
+            "u1": 0.5
+          }
+        },
+        {
+          "kind": "quad",
+          "points": [
+            {
+              "x": 80,
+              "y": -420
+            },
+            {
+              "x": 890,
+              "y": -420
+            },
+            {
+              "x": 1700,
+              "y": -420
+            },
+            {
+              "x": 80,
+              "y": 0
+            },
+            {
+              "x": 890,
+              "y": 0
+            },
+            {
+              "x": 1700,
+              "y": 0
+            },
+            {
+              "x": 80,
+              "y": 420
+            },
+            {
+              "x": 890,
+              "y": 420
+            },
+            {
+              "x": 1700,
+              "y": 420
+            }
+          ],
+          "sourceType": "hydra",
+          "hydraCode": "// one texture across both projectors\nosc(30, 0.05, 1.4)\n  .modulate(noise(2), 0.2)\n  .out(o0)",
+          "hydraOutput": 0,
+          "recorte": {
+            "u0": 0.5,
+            "u1": 1
+          }
+        }
+      ]
+    }
+  ],
+  "currentSceneIndex": 0,
+  "playbackMode": "once",
+  "montaje": {
+    "n": 2,
+    "res": [
+      "1920x1080",
+      "1920x1080"
+    ],
+    "hydra": "alta"
+  },
+  "pistas": [],
+  "escenaSenal": {
+    "senal": "",
+    "umbral": 0.5
+  }
+}

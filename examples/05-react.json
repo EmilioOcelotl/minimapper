@@ -1,0 +1,125 @@
+{
+  "version": 2,
+  "scenes": [
+    {
+      "id": 1,
+      "duration_s": 30,
+      "hydraCode": "",
+      "quads": [
+        {
+          "kind": "quad",
+          "points": [
+            {
+              "x": -420,
+              "y": -220
+            },
+            {
+              "x": -220,
+              "y": -220
+            },
+            {
+              "x": -20,
+              "y": -220
+            },
+            {
+              "x": -420,
+              "y": 0
+            },
+            {
+              "x": -220,
+              "y": 0
+            },
+            {
+              "x": -20,
+              "y": 0
+            },
+            {
+              "x": -420,
+              "y": 220
+            },
+            {
+              "x": -220,
+              "y": 220
+            },
+            {
+              "x": -20,
+              "y": 220
+            }
+          ],
+          "sourceType": "hydra",
+          "hydraCode": "// Interaction tab: turn on the camera\nosc(10, 0.1, 1)\n  .scale(() => 1 + 2 * follow('proximity', 1, 3))\n  .out(o0)",
+          "hydraOutput": 0
+        },
+        {
+          "kind": "quad",
+          "points": [
+            {
+              "x": 20,
+              "y": -220
+            },
+            {
+              "x": 220,
+              "y": -220
+            },
+            {
+              "x": 420,
+              "y": -220
+            },
+            {
+              "x": 20,
+              "y": 0
+            },
+            {
+              "x": 220,
+              "y": 0
+            },
+            {
+              "x": 420,
+              "y": 0
+            },
+            {
+              "x": 20,
+              "y": 220
+            },
+            {
+              "x": 220,
+              "y": 220
+            },
+            {
+              "x": 420,
+              "y": 220
+            }
+          ],
+          "sourceType": "video",
+          "sourceUrl": "https://media.giphy.com/media/Zu2IOj2zuMttTR1xLL/giphy.mp4",
+          "color": {
+            "nivel": 1,
+            "saturacion": 1,
+            "tinte": "#ffffff",
+            "senal": "cercania",
+            "destino": "nivel",
+            "invertir": false,
+            "subida": 1,
+            "bajada": 3,
+            "video": false
+          }
+        }
+      ]
+    }
+  ],
+  "currentSceneIndex": 0,
+  "playbackMode": "once",
+  "montaje": {
+    "n": 1,
+    "res": [
+      "ventana",
+      "1920x1080"
+    ],
+    "hydra": "alta"
+  },
+  "pistas": [],
+  "escenaSenal": {
+    "senal": "",
+    "umbral": 0.5
+  }
+}
