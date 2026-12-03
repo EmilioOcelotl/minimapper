@@ -125,9 +125,10 @@ function abrirEjemploDeDireccion() {
   abrirEjemplo(nombre);
 }
 
-// El diagrama en el idioma de la interfaz.
+// El diagrama en el idioma de la interfaz. Es un SVG con el texto en trazos: abierto solo, el
+// navegador lo amplía sin pixelarse.
 function rutaPasos() {
-  return idioma === 'es' ? 'assets/img/minimapper-pasos.png' : 'assets/img/minimapper-pasos-en.png';
+  return idioma === 'es' ? 'assets/img/minimapper-pasos.svg' : 'assets/img/minimapper-pasos-en.svg';
 }
 
 // Mudanza (2026-11-30). El navegador guarda localStorage por origen: lo hecho en

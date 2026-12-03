@@ -18,7 +18,7 @@ entre dos proyectores.
 
 ## Nueve pasos
 
-![Los nueve pasos de MiniMapper como una forma libre: abre, dibuja, calibra, elige la fuente, cambia la textura, presenta, ajusta en el muro, haz que reaccione, guarda](/assets/img/minimapper-pasos.png)
+![Los nueve pasos de MiniMapper como una forma libre: abre, dibuja, calibra, elige la fuente, cambia la textura, presenta, ajusta en el muro, haz que reaccione, guarda](/assets/img/minimapper-pasos.svg)
 
 Los [ejemplos](examples/README.es.md) son sesiones que empiezan en estos pasos.
 

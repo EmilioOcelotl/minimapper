@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Dibuja el diagrama de los nueve pasos: cómo se usa MiniMapper, como una forma libre dislocada.
 
-    python3 tools/diagramas/pasos.py              # assets/img/minimapper-pasos.png
-    python3 tools/diagramas/pasos.py --lang en    # assets/img/minimapper-pasos-en.png
+    python3 tools/diagramas/pasos.py              # assets/img/minimapper-pasos.{svg,png}
+    python3 tools/diagramas/pasos.py --lang en    # assets/img/minimapper-pasos-en.{svg,png}
     python3 tools/diagramas/pasos.py --salida DIR --pagina
 
-El SVG se dibuja sin dependencias; el PNG lo hace inkscape, con la fuente Nimbus Mono PS (de
-urw-base35). Con --pagina escribe además, en la salida, lo que usa una página con el centro vivo:
+El SVG se dibuja sin dependencias. inkscape, con la fuente Nimbus Mono PS (de urw-base35), hace
+lo publicado: el SVG con el texto convertido en trazos, para que se vea igual en una máquina sin
+esa fuente y se pueda ampliar en el navegador, y el PNG, para donde haga falta una imagen fija
+(diapositivas, redes). Con --pagina escribe además, en la salida, lo que usa una página con el centro vivo:
 el SVG, el fondo sin el centro, el fondo sin texto y los datos (pasos.svg, pasos-fondo.svg,
 pasos-fondo-mudo.svg, pasos-datos.js).
 
@@ -488,17 +490,22 @@ def escribir(nombre, lista):
 
 
 args.salida.mkdir(parents=True, exist_ok=True)
-png = args.salida / ('minimapper-pasos.png' if args.lang == 'es' else f'minimapper-pasos-{args.lang}.png')
-if args.pagina:
-    svg = escribir('pasos.svg', partes)
-    subprocess.run(['inkscape', str(svg), '-o', str(png), '-w', str(W)], check=True, capture_output=True)
-else:
-    with tempfile.TemporaryDirectory() as tmp:
-        svg = Path(tmp, 'pasos.svg')
+base = 'minimapper-pasos' if args.lang == 'es' else f'minimapper-pasos-{args.lang}'
+publicado, png = args.salida / f'{base}.svg', args.salida / f'{base}.png'
+# el título del SVG: lo que lee un lector de pantalla, ya que el texto se vuelve trazos
+titulo = f'<title>MiniMapper · {escape(tx("NUEVE PASOS").capitalize())}</title>'
+with tempfile.TemporaryDirectory() as tmp:
+    svg = escribir('pasos.svg', partes) if args.pagina else Path(tmp, 'pasos.svg')
+    if not args.pagina:
         svg.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
                        f'viewBox="0 0 {W} {H}" font-family="{FUENTE}">\n' + '\n'.join(partes) + '\n</svg>\n',
                        encoding='utf-8')
-        subprocess.run(['inkscape', str(svg), '-o', str(png), '-w', str(W)], check=True, capture_output=True)
+    con_titulo = Path(tmp, 'titulo.svg')
+    con_titulo.write_text(svg.read_text(encoding='utf-8').replace('>\n', '>\n' + titulo + '\n', 1), encoding='utf-8')
+    subprocess.run(['inkscape', str(con_titulo), '--export-text-to-path', '--export-plain-svg', '-o', str(publicado)],
+                   check=True, capture_output=True)
+    subprocess.run(['inkscape', str(svg), '-o', str(png), '-w', str(W)], check=True, capture_output=True)
+print(publicado)
 print(png)
 if not args.pagina:
     raise SystemExit

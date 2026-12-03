@@ -19,7 +19,7 @@ to install.
 
 ## Nine steps
 
-![The nine steps of MiniMapper as a freeform shape: open, draw, calibrate, choose a source, change the texture, open output, adjust on the wall, make it react, save](/assets/img/minimapper-pasos-en.png)
+![The nine steps of MiniMapper as a freeform shape: open, draw, calibrate, choose a source, change the texture, open output, adjust on the wall, make it react, save](/assets/img/minimapper-pasos-en.svg)
 
 The [examples](examples/) are sessions that start at these steps.
 
