@@ -678,6 +678,7 @@ select option {
   font-size: 10px;
   color: rgba(255, 255, 255, 0.4);
 }
+#welcome-box .welcome-nota a { color: inherit; border-bottom-color: rgba(255, 255, 255, 0.25); }
 
 #welcome-box .close-welcome {
   position: absolute;

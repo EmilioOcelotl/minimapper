@@ -45,6 +45,7 @@ const TEXTOS = {
   'ayuda.guardado':        { es: 'Todo se guarda solo en este navegador; los archivos locales se vuelven a cargar al abrir', en: 'Everything saves itself in this browser; local files have to be loaded again' },
   'bienvenida.navegador':  { es: 'Funciona mejor en Chrome.', en: 'Works best in Chrome.' },
   'idioma':                { es: 'Idioma', en: 'Language' },
+  'version.title':         { es: 'Qué cambió', en: 'What changed' },
   'bienvenida.comenzar':   { es: 'Comenzar →', en: 'Start →' },
 
   // Contexto gráfico perdido

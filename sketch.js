@@ -1,3 +1,6 @@
+// La versión, en un solo lugar. Se ve en la bienvenida, enlazada a CHANGELOG.md.
+const VERSION = '1.0.0';
+
 // --- MODO EDICIÓN / PRESENTACIÓN ---
 
 let uiVisible = false;
@@ -58,6 +61,8 @@ function mostrarPestana(nombre) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const v = document.getElementById('version');
+  if (v) v.textContent = 'v' + VERSION;
   let guardada = null;
   try { guardada = localStorage.getItem('minimapper_pestana'); } catch (e) {}
   mostrarPestana(guardada || 'mapear');
