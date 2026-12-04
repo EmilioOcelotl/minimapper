@@ -127,8 +127,10 @@ function abrirEjemploDeDireccion() {
 
 // El diagrama en el idioma de la interfaz. Es un SVG con el texto en trazos: abierto solo, el
 // navegador lo amplía sin pixelarse.
+// El enlace «Los nueve pasos» de la bienvenida lleva al recorrido (tour/), en el idioma de la
+// interfaz. Antes abría el SVG del diagrama, que el recorrido muestra entero y además recorre.
 function rutaPasos() {
-  return idioma === 'es' ? 'assets/img/minimapper-pasos.svg' : 'assets/img/minimapper-pasos-en.svg';
+  return 'tour/?lang=' + idioma;
 }
 
 // Mudanza (2026-11-30). El navegador guarda localStorage por origen: lo hecho en
