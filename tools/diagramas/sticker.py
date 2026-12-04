@@ -122,10 +122,10 @@ def troquel(margen):
 
 
 # --- los paneles: cada orilla de la forma es la de afuera de un panel ------------------------
-# como en pasos.py, cada panel se corre hacia afuera y gira un poco: la forma se disloca.
-# Aquí el corrimiento es corto (la ranura apretada se lee de lejos), así que el giro es menor que
-# los 6° de pasos.py: con 2.1° cada orilla apunta, como allá, al primer vértice del panel siguiente.
-DESP, GIRO = 28, 2.1
+# como en pasos.py, cada panel se corre hacia afuera (la ranura apretada se lee de lejos). Desde
+# el 4 dic la forma es regular, también aquí: sin giro, cada orilla es tangente al círculo. Antes
+# giraba 2.1° (contra los 6° de pasos.py) para que la forma se dislocara.
+DESP, GIRO = 28, 0
 rayas_id = 0
 
 
