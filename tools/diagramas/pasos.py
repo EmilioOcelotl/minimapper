@@ -38,33 +38,35 @@ FUENTE = 'Nimbus Mono PS, Courier New, monospace'
 C = (900, 900)
 HALO = 10   # el borde negro de cada texto: corta los anillos y las líneas que le pasan por encima
 ESCALA = 1.125
+GIRO = 0       # grados que gira cada esquirla sobre su centro; 0 la deja tangente al círculo
 
 # ángulo (grados, en pantalla), radio, paso, renglones
-# parejos: 40° entre pasos, también en el hueco 9 → 1. Radios de 356 a 384, sin patrón: con
-# radios iguales y el giro de 6° de las esquirlas, cada orilla apunta al primer vértice de la
-# siguiente; mucha diferencia de radio la tuerce contra el círculo. 1 y 9 están ajustados para
-# que la orilla del regreso (9 → 1) apunte justo al primer vértice de la esquirla 1 → 2.
+# regular: 40° entre pasos, también en el hueco 9 → 1, y el mismo radio para todos (4 dic 2026).
+# Antes los radios iban de 356 a 384 y las esquirlas giraban 6°: cada orilla quedaba torcida de
+# otra manera contra el círculo (de 0° a 11°) y se leía como imprecisión, no como decisión. Con
+# radio único y sin giro, cada orilla es tangente y la forma es la misma que la órbita del tour.
 PASOS = [
-    (270, 368, 'ABRE', ['minimapper.ocelotl.cc', '✦ entra a editar']),
-    (310, 384, 'DIBUJA', ['+ Quad: arrastra', '+ Libre: clic por punto']),
-    (350, 356, 'CALIBRA', ['con la rejilla: que caiga', 'sobre la superficie']),
-    (30, 374, 'ELIGE LA FUENTE', ['imagen · video · Giphy', 'cámara · pantalla · p5']),
-    (70, 380, 'CAMBIA LA TEXTURA', ['osc(40) → osc(10) · CTRL+Enter',
+    (270, 370, 'ABRE', ['minimapper.ocelotl.cc', '✦ entra a editar']),
+    (310, 370, 'DIBUJA', ['+ Quad: arrastra', '+ Libre: clic por punto']),
+    (350, 370, 'CALIBRA', ['con la rejilla: que caiga', 'sobre la superficie']),
+    (30, 370, 'ELIGE LA FUENTE', ['imagen · video · Giphy', 'cámara · pantalla · p5']),
+    (70, 370, 'CAMBIA LA TEXTURA', ['osc(40) → osc(10) · CTRL+Enter',
                                      'escenas en bucle o al azar']),
-    (110, 368, 'PRESENTA', ['abre la salida en el proyector', 'con dos: salida A y salida B',
+    (110, 370, 'PRESENTA', ['abre la salida en el proyector', 'con dos: salida A y salida B',
                            'doble clic: pantalla completa']),
-    (150, 377, 'AJUSTA EN EL MURO', ['ya con tu imagen,', 'arrastras en el editor', 'y se mueve en el muro']),
-    (190, 363, 'HAZ QUE REACCIONE', ['cámara · mic · señal', 'opcional']),
-    (230, 360, 'GUARDA', ['↓ Guardar sesión', 'un archivo .json']),
+    (150, 370, 'AJUSTA EN EL MURO', ['ya con tu imagen,', 'arrastras en el editor', 'y se mueve en el muro']),
+    (190, 370, 'HAZ QUE REACCIONE', ['cámara · mic · señal', 'opcional']),
+    (230, 370, 'GUARDA', ['↓ Guardar sesión', 'un archivo .json']),
 ]
 OPCIONAL = {6}            # la orilla 7 → 8 lleva a un paso opcional
 TRAMA = ['orilla'] * 9   # rayas paralelas a la orilla de cada esquirla
 REGRESO = 8              # la orilla 9 → 1 cierra la forma: es el regreso, otro día
 
-# junto al paso que acompañan: Giphy y Dropbox al 4, hydra.ojack.xyz al 5
+# junto al paso que acompañan: Giphy y Dropbox al 4, hydra.ojack.xyz al 5. Con la forma regular
+# (4 dic) Giphy y Dropbox van 30 más a la derecha: la orilla 3 → 4 quedó tangente y les pegaba
 ESQUIRLAS = [
-    (1402, 978, 'Giphy', 'pega la página: mp4'),
-    (1402, 1064, 'Dropbox', 'el enlace de compartir'),
+    (1432, 978, 'Giphy', 'pega la página: mp4'),
+    (1432, 1064, 'Dropbox', 'el enlace de compartir'),
     (1170, 1590, 'hydra.ojack.xyz', 'el mismo código, en el editor de Hydra'),
     (130, 1570, 'GitHub', 'el código, AGPL'),
 ]
@@ -265,7 +267,7 @@ for i in range(len(V)):
         dy = math.sin(br) * d + math.cos(br) * tg
         tri = [(p[0] + dx, p[1] + dy) for p in (C, a, b)]
         cen = (sum(p[0] for p in tri) / 3, sum(p[1] for p in tri) / 3)
-        tri = [girar(p, cen, 6) for p in tri]
+        tri = [girar(p, cen, GIRO) for p in tri]
         if all(separados(tri, otro) for otro in puestos):
             break
     else:
