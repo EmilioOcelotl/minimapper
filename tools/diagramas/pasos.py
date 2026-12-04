@@ -3,14 +3,15 @@
 
     python3 tools/diagramas/pasos.py              # assets/img/minimapper-pasos.{svg,png}
     python3 tools/diagramas/pasos.py --lang en    # assets/img/minimapper-pasos-en.{svg,png}
-    python3 tools/diagramas/pasos.py --salida DIR --pagina
+    python3 tools/diagramas/pasos.py --lang en --pagina tour   # sólo lo de la página tour/
 
 El SVG se dibuja sin dependencias. inkscape, con la fuente Nimbus Mono PS (de urw-base35), hace
 lo publicado: el SVG con el texto convertido en trazos, para que se vea igual en una máquina sin
 esa fuente y se pueda ampliar en el navegador, y el PNG, para donde haga falta una imagen fija
-(diapositivas, redes). Con --pagina escribe además, en la salida, lo que usa una página con el centro vivo:
-el SVG, el fondo sin el centro, el fondo sin texto y los datos (pasos.svg, pasos-fondo.svg,
-pasos-fondo-mudo.svg, pasos-datos.js).
+(diapositivas, redes). Con --pagina DIR escribe, en vez de eso, lo que usa la página con el centro
+vivo (tour/): el fondo sin el centro, el fondo sin texto (para el teléfono; es igual en los dos
+idiomas) y los datos, con dónde cae cada paso para el recorrido (fondo-<lang>.svg,
+fondo-mudo.svg, datos-<lang>.js). Los fondos también van con el texto en trazos.
 
 Los textos se escriben en español; EN los traduce, y si falta uno el script se detiene.
 
@@ -130,7 +131,7 @@ MISMOS = {'MINIMAPPER', 'minimapper.ocelotl.cc', 'osc(40) → osc(10) · CTRL+En
 args = argparse.ArgumentParser(description='El diagrama de los nueve pasos.')
 args.add_argument('--lang', choices=['es', 'en'], default='es')
 args.add_argument('--salida', type=Path, default=Path(__file__).resolve().parents[2] / 'assets' / 'img')
-args.add_argument('--pagina', action='store_true', help='también los archivos de la página con el centro vivo')
+args.add_argument('--pagina', type=Path, metavar='DIR', help='sólo los archivos de la página con el centro vivo, en DIR')
 args = args.parse_args()
 
 
@@ -479,14 +480,48 @@ t(110, 1714, 'Funciona sin red una vez cargada; los enlaces sí la necesitan.', 
 t(1690, 1690, 'minimapper.ocelotl.cc', 17, GRIS, 'end')
 t(1690, 1714, 'diciembre 2026 · AGPL-3.0', 17, GRIS, 'end')
 
-def escribir(nombre, lista):
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
-           f'font-family="{FUENTE}">\n' + '\n'.join(lista) + '\n</svg>\n')
-    salida = args.salida / nombre
-    salida.write_text(svg, encoding='utf-8')
-    if args.pagina:
-        print(salida)
-    return salida
+def svg_de(lista):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" '
+            f'font-family="{FUENTE}">\n' + '\n'.join(lista) + '\n</svg>\n')
+
+
+def en_trazos(lista, destino, titulo=''):
+    """El SVG con el texto convertido en trazos (inkscape): se ve igual sin la fuente."""
+    with tempfile.TemporaryDirectory() as tmp:
+        fuente = Path(tmp, 'fuente.svg')
+        fuente.write_text(svg_de(lista).replace('>\n', '>\n' + titulo + '\n', 1) if titulo else svg_de(lista),
+                          encoding='utf-8')
+        subprocess.run(['inkscape', str(fuente), '--export-text-to-path', '--export-plain-svg', '-o', str(destino)],
+                       check=True, capture_output=True)
+    print(destino)
+
+
+if args.pagina:
+    # la página (tour/): el diagrama sin el centro, sin título ni pie, y los datos
+    args.pagina.mkdir(parents=True, exist_ok=True)
+    fondo = partes[:inicio_centro] + partes[fin_centro:inicio_titulo] + partes[fin_titulo:inicio_pie]
+    en_trazos(fondo, args.pagina / f'fondo-{args.lang}.svg')
+    # en el teléfono el texto del diagrama no se lee: va sin él (la lista lo repite), con los números
+    mudo = partes[:inicio_centro] + partes[fin_centro:inicio_esquirlas]
+    mudo = [x for x in mudo if not x.startswith(('<text', '<rect class="tapa')) or 'numero' in x]
+    en_trazos(mudo, args.pagina / 'fondo-mudo.svg')
+    # dónde cae cada paso, para el zoom del recorrido: el vértice y la caja de su rótulo
+    cajas = []
+    for (x, y, anchor, ancho), (_, _, paso, renglones) in zip(ROTULOS, PASOS):
+        x0 = x if anchor == 'start' else x - ancho if anchor == 'end' else x - ancho / 2
+        cajas.append([round(x0), round(y - 46), round(x0 + ancho), round(y + 54 + (len(renglones) - 1) * 22 + 6)])
+    datos = {
+        'tam': W, 'centro': C, 'puntos': [[round(x, 1), round(y, 1)] for x, y in P],
+        'pasos': [{'nombre': tx(n), 'renglones': [tx(x) for x in r], 'opcional': i - 1 in OPCIONAL,  # la orilla que llega al paso
+                   'vertice': [round(V[i][0]), round(V[i][1])], 'rotulo': cajas[i]}
+                  for i, (_, _, n, r) in enumerate(PASOS)],
+        'esquirlas': [{'nombre': n, 'texto': tx(t_), 'url': ENLACES.get(n)} for _, _, n, t_ in ESQUIRLAS],
+    }
+    destino = args.pagina / f'datos-{args.lang}.js'
+    destino.write_text('// lo escribe tools/diagramas/pasos.py; no editar a mano\nwindow.DATOS = '
+                       + json.dumps(datos, ensure_ascii=False) + ';\n', encoding='utf-8')
+    print(destino)
+    raise SystemExit
 
 
 args.salida.mkdir(parents=True, exist_ok=True)
@@ -494,35 +529,9 @@ base = 'minimapper-pasos' if args.lang == 'es' else f'minimapper-pasos-{args.lan
 publicado, png = args.salida / f'{base}.svg', args.salida / f'{base}.png'
 # el título del SVG: lo que lee un lector de pantalla, ya que el texto se vuelve trazos
 titulo = f'<title>MiniMapper · {escape(tx("NUEVE PASOS").capitalize())}</title>'
+en_trazos(partes, publicado, titulo)
 with tempfile.TemporaryDirectory() as tmp:
-    svg = escribir('pasos.svg', partes) if args.pagina else Path(tmp, 'pasos.svg')
-    if not args.pagina:
-        svg.write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
-                       f'viewBox="0 0 {W} {H}" font-family="{FUENTE}">\n' + '\n'.join(partes) + '\n</svg>\n',
-                       encoding='utf-8')
-    con_titulo = Path(tmp, 'titulo.svg')
-    con_titulo.write_text(svg.read_text(encoding='utf-8').replace('>\n', '>\n' + titulo + '\n', 1), encoding='utf-8')
-    subprocess.run(['inkscape', str(con_titulo), '--export-text-to-path', '--export-plain-svg', '-o', str(publicado)],
-                   check=True, capture_output=True)
+    svg = Path(tmp, 'pasos.svg')
+    svg.write_text(svg_de(partes), encoding='utf-8')
     subprocess.run(['inkscape', str(svg), '-o', str(png), '-w', str(W)], check=True, capture_output=True)
-print(publicado)
 print(png)
-if not args.pagina:
-    raise SystemExit
-
-# para la página (pasos.html): el diagrama sin el centro, sin título ni pie, y los datos
-fondo = partes[:inicio_centro] + partes[fin_centro:inicio_titulo] + partes[fin_titulo:inicio_pie]
-escribir('pasos-fondo.svg', fondo)
-# en el teléfono el texto del diagrama no se lee: va sin él (la lista lo repite), con los números
-mudo = partes[:inicio_centro] + partes[fin_centro:inicio_esquirlas]
-mudo = [x for x in mudo if not x.startswith(('<text', '<rect class="tapa')) or 'numero' in x]
-escribir('pasos-fondo-mudo.svg', mudo)
-datos = {
-    'tam': W, 'centro': C, 'puntos': [[round(x, 1), round(y, 1)] for x, y in P],
-    'pasos': [{'nombre': tx(n), 'renglones': [tx(x) for x in r], 'opcional': i - 1 in OPCIONAL}  # la orilla que llega al paso
-              for i, (_, _, n, r) in enumerate(PASOS)],
-    'esquirlas': [{'nombre': n, 'texto': tx(t_), 'url': ENLACES.get(n)} for _, _, n, t_ in ESQUIRLAS],
-}
-(args.salida / 'pasos-datos.js').write_text(
-    '// lo escribe pasos.py; no editar a mano\nconst DATOS = ' + json.dumps(datos, ensure_ascii=False) + ';\n',
-    encoding='utf-8')

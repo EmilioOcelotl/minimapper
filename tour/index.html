@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniMapper</title>
+<link rel="icon" href="../assets/img/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<!--
+  El recorrido de MiniMapper: el diagrama de los pasos con la superficie del centro viva, y un modo
+  presentación que va de paso en paso, con el ejemplo y su QR. En una pantalla horizontal abre en la
+  presentación; en una vertical, o con #list, en la página para leer. Los fondos y los datos los escribe
+  tools/diagramas/pasos.py --pagina tour; los QR, tools/diagramas/qr.py. El nombre del diagrama
+  («nine steps», pendiente de cambiar) vive sólo en TEXTOS.nombre.
+-->
+<style>
+  :root {
+    --negro: #000;
+    --blanco: #fff;
+    --gris: #a8a8a8;
+    --oscuro: #5a5a5a;
+    --mono: 'Nimbus Mono PS', 'Courier New', Courier, monospace;
+    --panel: min(34vw, 34rem);
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--negro); color: var(--blanco); }
+  body { margin: 0; font: 17px/1.45 var(--mono); }
+  a { color: inherit; text-underline-offset: 3px; }
+  code { font: inherit; color: var(--blanco); }
+  :focus-visible { outline: 2px solid var(--blanco); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+
+  .portada {
+    display: grid;
+    grid-template-columns: minmax(15rem, 22rem) auto;
+    justify-content: center;
+    gap: 0 2rem;
+  }
+  header { padding: 2.4rem 0 0 2.4rem; }
+  h1 {
+    margin: 0;
+    font-size: 2.1rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+  }
+  header p { margin: .7rem 0 0; color: var(--gris); }
+  header p.que { color: var(--blanco); max-width: 62ch; }
+  button.presentar {
+    margin-top: 1.4rem;
+    font: inherit; color: var(--blanco);
+    background: none; border: 1px solid var(--gris); border-radius: 2px;
+    padding: .25em .9em .35em;
+    cursor: pointer;
+  }
+  button.presentar:hover { border-color: var(--blanco); }
+  button.presentar kbd { font: inherit; color: var(--gris); }
+
+  /* --- el diagrama: fondo fijo, centro vivo ------------------------------------------- */
+  .escena {
+    position: relative;
+    width: min(100vw - 26rem, 100svh, 1100px);
+    container: escena / inline-size;
+  }
+  .lamina { position: relative; }
+  .mapa {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    margin: 0;
+  }
+  .mapa img, .mapa canvas {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    display: block;
+  }
+  .punto {
+    position: absolute;
+    width: max(2.6cqw, 30px); height: max(2.6cqw, 30px);
+    margin: 0; padding: 0;
+    transform: translate(-50%, -50%);
+    border: 0; border-radius: 50%;
+    background: transparent;
+    cursor: grab;
+    touch-action: none;
+  }
+  .punto:active { cursor: grabbing; }
+  .rotulo {
+    position: absolute;
+    transform: translateX(-50%);
+    width: max-content;
+    padding: .2em .8em .4em;
+    background: var(--negro);
+    text-align: center;
+    font-size: max(.95cqw, 11px);
+    line-height: 1.75;
+    color: var(--gris);
+  }
+  .rotulo strong {
+    display: block;
+    color: var(--blanco);
+    font-size: 1.18em;
+    letter-spacing: .24em;
+  }
+  .rotulo .pista { color: var(--blanco); }
+  .rotulo button {
+    font: inherit; color: var(--gris);
+    background: none; border: 0; padding: 0;
+    text-decoration: underline; text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  /* con el diagrama chico, el rótulo taparía los pasos: va debajo, como un bloque más */
+  @container escena (max-width: 900px) {
+    .rotulo {
+      position: relative;   /* encima del margen vacío del diagrama */
+      left: auto !important; top: auto !important;
+      transform: none;
+      margin: .6rem auto 0;
+      font-size: 14px;
+    }
+  }
+
+  /* --- los pasos, para leer ------------------------------------------------------------ */
+  section {
+    padding: 0 6vw;
+    max-width: 1100px;
+    margin: 4rem auto 0;
+  }
+  h2 {
+    margin: 0 0 1.6rem;
+    font-size: 1.25rem;
+    font-weight: bold;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+  }
+  ol.pasos {
+    list-style: none;
+    margin: 0; padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+    gap: 2rem 2.5rem;
+    counter-reset: paso;
+  }
+  ol.pasos li { counter-increment: paso; }
+  ol.pasos li::before {
+    content: counter(paso);
+    display: block;
+    font-size: 2.6rem;
+    line-height: 1;
+    margin-bottom: .35rem;
+  }
+  ol.pasos h3 {
+    margin: 0 0 .3rem;
+    font-size: 1.05rem;
+    letter-spacing: .16em;
+  }
+  ol.pasos p { margin: 0; color: var(--gris); }
+  .hueco {
+    margin: 2.6rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px dashed var(--oscuro);
+    max-width: 62ch;
+  }
+  .hueco span { color: var(--gris); }
+
+  dl.alrededor {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: .5rem 2rem;
+    margin: 0;
+    max-width: 70ch;
+  }
+  dl.alrededor dt { font-weight: bold; }
+  dl.alrededor dd { margin: 0; color: var(--gris); }
+
+  footer {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem 3rem;
+    padding: 4rem 6vw 2.5rem;
+    max-width: calc(1100px + 12vw);
+    margin: 0 auto;
+    color: var(--gris);
+    font-size: 15px;
+  }
+  footer p { margin: 0; }
+
+  @media (max-width: 1200px) {
+    .portada { display: block; }
+    header { padding: 2rem 6vw 1rem; max-width: 62ch; }
+    .escena { width: min(100vw, 100svh); margin: 0 auto; }
+  }
+  @media (max-width: 700px) {
+    .portada { overflow-x: clip; }
+    .escena { width: 136vw; margin-left: -18vw; }
+    .mapa { margin: 0 0 -11%; }
+  }
+  @media (max-width: 560px) {
+    .rotulo .leyenda { display: none; }
+    body { font-size: 16px; }
+    h1 { font-size: 1.6rem; }
+    dl.alrededor { grid-template-columns: 1fr; }
+    dl.alrededor dd { margin-bottom: .6rem; }
+  }
+
+  /* --- presentación: el diagrama a la izquierda, con zoom a cada paso; el panel a la derecha --- */
+  body.presenta { overflow: hidden; }
+  body.presenta header, body.presenta main, body.presenta footer { display: none; }
+  body.presenta .portada { display: block; }
+  body.presenta .escena {
+    position: fixed; inset: 0 var(--panel) 0 0;
+    width: auto; margin: 0;
+    overflow: hidden;
+    container-type: normal;   /* sin contenedor: no aplica la regla del diagrama chico */
+  }
+  body.presenta .lamina {
+    position: absolute; left: 0; top: 0;
+    width: var(--lado);
+    transform-origin: 0 0;
+    transition: transform .8s cubic-bezier(.6, 0, .2, 1);
+  }
+  body.presenta .mapa { margin: 0; }
+  body.presenta .punto { width: max(calc(var(--lado) * .026), 24px); height: max(calc(var(--lado) * .026), 24px); }
+  body.presenta .rotulo { font-size: calc(var(--lado) * .0095); }
+  @media (prefers-reduced-motion: reduce) { body.presenta .lamina { transition: none; } }
+
+  #vista {
+    position: fixed; inset: 0 0 0 auto;
+    width: var(--panel);
+    padding: 5vh 2.6vw 4vh;
+    border-left: 1px dashed var(--oscuro);
+    display: flex; flex-direction: column; gap: 2vh;
+    font-size: clamp(14px, 2.1vh, 30px);
+    overflow-y: auto;
+  }
+  #vista .cuenta { color: var(--gris); letter-spacing: .2em; }
+  #vista .numero { font-size: 4.4em; line-height: .9; }
+  #vista h2 { margin: 0; font-size: 1.5em; letter-spacing: .18em; }
+  #vista h1 { font-size: 1.9em; }
+  #vista p { margin: 0; color: var(--gris); }
+  #vista p.que { color: var(--blanco); }
+  #vista .renglones p { line-height: 1.5; }
+  #vista .ejemplo {
+    margin-top: auto;
+    padding-top: 2.2vh;
+    border-top: 1px dashed var(--oscuro);
+    display: flex; flex-direction: column; gap: 1.4vh;
+  }
+  #vista .ejemplo strong { letter-spacing: .12em; }
+  #vista .ejemplo p.que { font-size: 1.1em; }
+  #vista img.qr { width: min(100%, 22vh); image-rendering: pixelated; display: block; }
+  #vista .url { font-size: .8em; word-break: break-all; }
+  #vista dl.alrededor { grid-template-columns: max-content 1fr; font-size: .85em; }
+  #vista nav { display: flex; gap: 1em; }
+  #vista nav button {
+    font: inherit; font-size: 1.2em; color: var(--blanco);
+    background: none; border: 1px solid var(--oscuro); border-radius: 2px;
+    padding: 0 .7em; cursor: pointer;
+  }
+  #vista nav button:disabled { color: var(--oscuro); cursor: default; }
+  #teclas {
+    position: fixed; left: 1.5vw; bottom: 1.5vh; margin: 0;
+    color: var(--gris); font-size: clamp(13px, 1.6vh, 22px);
+    background: var(--negro); padding: .2em .6em;
+    transition: opacity 1s;
+  }
+  #teclas.ido { opacity: 0; }
+
+  /* en vertical (un teléfono), el panel va abajo */
+  @media (max-aspect-ratio: 1/1) {
+    :root { --panel: 0px; }
+    body.presenta .escena { inset: 0 0 45vh 0; }
+    #vista { inset: auto 0 0 0; width: auto; height: 45vh; border-left: 0; border-top: 1px dashed var(--oscuro);
+             padding: 2.5vh 5vw; font-size: clamp(14px, 2vh, 22px); }
+    #vista .numero { font-size: 2.6em; }
+    #teclas { display: none; }   /* en un teléfono no hay flechas: están los botones */
+  }
+</style>
+</head>
+<body>
+
+<div class="portada">
+<header>
+  <h1>MiniMapper</h1>
+  <p class="que" id="que"></p>
+  <p id="lema"></p>
+  <button type="button" class="presentar" id="presentar"></button>
+</header>
+
+  <div class="escena" id="escena">
+  <div class="lamina" id="lamina">
+  <figure class="mapa" id="mapa">
+    <picture>
+      <source media="(max-width: 700px)" srcset="fondo-mudo.svg">
+      <img id="fondo" alt="">
+    </picture>
+    <canvas id="superficie" aria-hidden="true"></canvas>
+    <canvas id="lienzo" aria-hidden="true"></canvas>
+  </figure>
+    <div class="rotulo" id="rotulo">
+      <strong id="r-superficie"></strong>
+      <span id="r-rejilla"></span><br>
+      <span class="leyenda"><span id="r-leyenda"></span><br></span>
+      <span class="pista" id="r-pista"></span>
+      <button type="button" id="restablecer" hidden></button>
+    </div>
+  </div>
+  </div>
+</div>
+
+<main>
+  <section aria-labelledby="t-pasos">
+    <h2 id="t-pasos"></h2>
+    <ol class="pasos" id="pasos"></ol>
+    <p class="hueco" id="hueco"></p>
+  </section>
+
+  <section aria-labelledby="t-alrededor">
+    <h2 id="t-alrededor"></h2>
+    <dl class="alrededor" id="alrededor"></dl>
+  </section>
+</main>
+
+<footer>
+  <div>
+    <p id="pie1"></p>
+    <p id="pie2"></p>
+  </div>
+  <div>
+    <p><a href="https://minimapper.ocelotl.cc/" id="enlace-app">minimapper.ocelotl.cc</a></p>
+    <p id="fecha"></p>
+  </div>
+</footer>
+
+<aside id="vista" hidden aria-live="polite"></aside>
+<p id="teclas" hidden></p>
+
+<script>
+'use strict';
+// --- idioma: ?lang=, lo que eligió en la app, el navegador; como i18n.js -------------------
+const TEXTOS = {
+  es: {
+    nombre: 'Nueve pasos',
+    que: 'Una herramienta de videomapping que corre directo en el navegador. Dibujas superficies, las ajustas sobre un muro o un objeto y les pones una textura.',
+    lema: 'cada paso es un punto de la forma',
+    alt: 'Diagrama: una forma libre de nueve vértices, uno por paso, armada como una sonda: nueve paneles salen de un anillo alrededor de la superficie. Del paso 9 al 1 la orilla es punteada: es el regreso, otro día. Los pasos están en la lista de abajo.',
+    superficie: 'UNA SUPERFICIE',
+    rejilla: 'en rejilla, para calibrar',
+    leyenda: '● esquina  ◇ la curva sin tocarla',
+    pista: 'arrastra un punto',
+    restablecer: 'restablecer',
+    otroDia: 'Para seguir otro día:',
+    cargar: '↑ Cargar sesión y sigues donde ibas.',
+    alrededor: 'Alrededor',
+    pie1: 'Firefox o Chrome · un proyector · nada que instalar.',
+    pie2: 'Funciona sin red una vez cargada; los enlaces sí la necesitan.',
+    fecha: 'diciembre 2026 · AGPL-3.0',
+    presentar: 'presentar',
+    teclas: '← → para moverte · Esc para salir',
+    anterior: 'anterior',
+    siguiente: 'siguiente',
+    pagina: 'ver como página',
+    ejemplo: 'Ejemplo',
+    puntos: ['esquina de arriba a la izquierda', 'atractor de arriba', 'esquina de arriba a la derecha',
+      'atractor de la izquierda', 'atractor del centro', 'atractor de la derecha',
+      'esquina de abajo a la izquierda', 'atractor de abajo', 'esquina de abajo a la derecha'],
+    flechas: 'flechas para moverlo',
+    // «qué hacer» de examples/README.es.md, tal cual
+    hacer: {
+      '01-calibrate': 'arrastra las esquinas hasta que la rejilla caiga sobre tu superficie',
+      '02-sources': 'ponle a la cuarta superficie una fuente tuya',
+      '03-texture': 'cambia `osc(40)` por `osc(10)` y aprieta CTRL+Enter',
+      '04-two-projectors': 'abre las salidas A y B y empata la costura en el muro',
+      '05-react': 'enciende la cámara en la pestaña de interacción',
+    },
+  },
+  en: {
+    nombre: 'Nine steps',
+    que: 'A projection mapping tool that runs in the browser. You draw surfaces, fit them onto a wall or an object, and give them a texture.',
+    lema: 'each step is a point of the shape',
+    alt: 'Diagram: a freeform shape with nine vertices, one per step, built like a probe: nine panels come out of a ring around the surface. From step 9 to 1 the edge is dotted: coming back, another day. The steps are in the list below.',
+    superficie: 'ONE SURFACE',
+    rejilla: 'on the grid, to calibrate',
+    leyenda: '● corner  ◇ handle: bends the edge',
+    pista: 'drag a point',
+    restablecer: 'reset',
+    otroDia: 'To go on another day:',
+    cargar: '↑ Load session and carry on.',
+    alrededor: 'Around',
+    pie1: 'Firefox or Chrome · a projector · nothing to install.',
+    pie2: 'Works offline once loaded; links still need the network.',
+    fecha: 'December 2026 · AGPL-3.0',
+    presentar: 'present',
+    teclas: '← → to move · Esc to leave',
+    anterior: 'previous',
+    siguiente: 'next',
+    pagina: 'read as a page',
+    ejemplo: 'Example',
+    puntos: ['top left corner', 'top handle', 'top right corner', 'left handle', 'middle handle',
+      'right handle', 'bottom left corner', 'bottom handle', 'bottom right corner'],
+    flechas: 'arrows to move it',
+    // «what to do» from examples/README.md, as is
+    hacer: {
+      '01-calibrate': 'drag the corners until the grid sits on your surface',
+      '02-sources': 'give the fourth surface a source of your own',
+      '03-texture': 'change `osc(40)` to `osc(10)` and press CTRL+Enter',
+      '04-two-projectors': 'open outputs A and B and line up the seam on the wall',
+      '05-react': 'turn on the camera in the Interaction tab',
+    },
+  },
+};
+const LANG = (() => {
+  const pedido = new URLSearchParams(location.search).get('lang');
+  let guardado = null;
+  try { guardado = localStorage.getItem('minimapper_idioma'); } catch (e) { /* sin almacenamiento */ }
+  const nav = (navigator.language || '').slice(0, 2);
+  return [pedido, guardado, nav].find(l => l && TEXTOS[l]) || 'es';
+})();
+const TX = TEXTOS[LANG];
+
+// qué ejemplo va con cada paso (el número del paso), como en la tabla de examples/README.md
+const EJEMPLO_DE_PASO = { 2: '01-calibrate', 3: '01-calibrate', 4: '02-sources', 5: '03-texture',
+  6: '04-two-projectors', 7: '04-two-projectors', 8: '05-react' };
+const SITIO = 'https://minimapper.ocelotl.cc/';
+
+const datos = document.createElement('script');
+datos.src = `datos-${LANG}.js`;
+datos.onload = () => iniciar(window.DATOS);
+document.head.append(datos);
+
+function iniciar(DATOS) {
+const T = DATOS.tam;
+const [CX, CY] = DATOS.centro;
+const ORIGINAL = DATOS.puntos.map(p => p.slice());
+const P = DATOS.puntos.map(p => p.slice());
+const ESQUINAS = new Set([0, 2, 6, 8]);
+const $ = id => document.getElementById(id);
+
+const mapa = $('mapa');
+const escena = $('escena');
+const lamina = $('lamina');
+const lienzo = $('lienzo');
+const ctx = lienzo.getContext('2d');
+const superficie = $('superficie');
+const rotulo = $('rotulo');
+const restablecer = $('restablecer');
+let sucio = true;
+let zoom = 1;   // la escala del recorrido: las capas se dibujan a esa resolución
+
+// --- los textos de la página --------------------------------------------------------------
+document.documentElement.lang = LANG;
+document.title = `MiniMapper · ${TX.nombre}`;
+$('que').textContent = TX.que;
+$('lema').textContent = `${TX.nombre}: ${TX.lema}.`;
+$('presentar').innerHTML = `${TX.presentar} <kbd>P</kbd>`;
+$('fondo').alt = TX.alt;
+$('fondo').src = `fondo-${LANG}.svg`;
+$('r-superficie').textContent = TX.superficie;
+$('r-rejilla').textContent = TX.rejilla;
+$('r-leyenda').textContent = TX.leyenda;
+$('r-pista').textContent = TX.pista;
+restablecer.textContent = TX.restablecer;
+$('t-pasos').textContent = TX.nombre;
+$('hueco').innerHTML = '';
+$('hueco').append(TX.otroDia + ' ', Object.assign(document.createElement('span'), { textContent: TX.cargar }));
+$('t-alrededor').textContent = TX.alrededor;
+$('pie1').textContent = TX.pie1;
+$('pie2').textContent = TX.pie2;
+$('fecha').textContent = TX.fecha;
+$('enlace-app').href = `${SITIO}?lang=${LANG}`;
+$('teclas').textContent = TX.teclas;
+
+// --- la lista, de los mismos datos que el diagrama ------------------------------------
+const lista = $('pasos');
+DATOS.pasos.forEach(paso => {
+  const li = document.createElement('li');
+  if (paso.opcional) li.className = 'opcional';
+  const h = document.createElement('h3');
+  h.textContent = paso.nombre;
+  li.append(h);
+  paso.renglones.forEach(r => li.append(renglon(r)));
+  lista.append(li);
+});
+function renglon(r) {
+  const p = document.createElement('p');
+  if (r === 'minimapper.ocelotl.cc') {
+    const a = document.createElement('a');
+    a.href = `${SITIO}?lang=${LANG}`; a.textContent = r;
+    p.append(a);
+  } else p.textContent = r;
+  return p;
+}
+function pintarAlrededor(dl) {
+  DATOS.esquirlas.forEach(e => {
+    const dt = document.createElement('dt');
+    if (e.url) {
+      const a = document.createElement('a');
+      a.href = e.url; a.textContent = e.nombre;
+      dt.append(a);
+    } else dt.textContent = e.nombre;
+    const dd = document.createElement('dd'); dd.textContent = e.texto;
+    dl.append(dt, dd);
+  });
+}
+pintarAlrededor($('alrededor'));
+
+// --- el parche: Bezier cuadrático tensorial, como evalPatch() en sketch.js --------------
+function parche(u, v) {
+  const b = s => [(1 - s) ** 2, 2 * s * (1 - s), s * s];
+  const bu = b(u), bv = b(v);
+  let x = 0, y = 0;
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) {
+    const w = bv[j] * bu[i];
+    x += w * P[j * 3 + i][0];
+    y += w * P[j * 3 + i][1];
+  }
+  return [x, y];
+}
+
+// --- la rejilla de calibración, la de todo quad nuevo (buildGridTexture() en sketch.js) ----
+// en el espacio u, v: se deforma igual que la superficie
+function rejilla() {
+  const L = 1024;
+  const c = document.createElement('canvas');
+  c.width = c.height = L;
+  const g = c.getContext('2d');
+  g.fillStyle = '#000'; g.fillRect(0, 0, L, L);
+  // tablero tenue cada 1/8: no está en la rejilla de la app, pero hace legible cómo se estira
+  g.fillStyle = '#161616';
+  for (let a = 0; a < 8; a++) for (let b = 0; b < 8; b++)
+    if ((a + b) % 2) g.fillRect(a * L / 8, b * L / 8, L / 8, L / 8);
+  const recta = (x1, y1, x2, y2) => { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  g.strokeStyle = '#5a5a5a'; g.lineWidth = 1.6;          // cada 1/16, apenas visible
+  for (let k = 1; k < 16; k += 2) { const p = k * L / 16; recta(p, 0, p, L); recta(0, p, L, p); }
+  g.strokeStyle = '#a8a8a8'; g.lineWidth = 2;            // diagonales: acusan si quedó torcido
+  recta(0, 0, L, L); recta(L, 0, 0, L);
+  g.strokeStyle = '#fff'; g.lineWidth = 2.6;             // cada 1/8, coincide con la teselación
+  for (let k = 1; k < 8; k++) { const p = k * L / 8; recta(p, 0, p, L); recta(0, p, L, p); }
+  g.lineWidth = 5;                                       // círculo inscrito
+  g.beginPath(); g.arc(L / 2, L / 2, L * 0.375, 0, 2 * Math.PI); g.stroke();
+  g.lineWidth = 12; g.lineCap = 'round';                 // marca de orientación: rompe la simetría
+  recta(36, 36, 36 + L * 0.17, 36); recta(36, 36, 36, 36 + L * 0.17);
+  return c;
+}
+const textura = rejilla();
+
+// --- la superficie con su textura, en WebGL -------------------------------------------
+const gl = superficie.getContext('webgl', { antialias: true });
+const N = 32;   // teselado del parche
+let malla = null;
+if (gl) {
+  const sombra = (tipo, fuente) => {
+    const sh = gl.createShader(tipo); gl.shaderSource(sh, fuente); gl.compileShader(sh); return sh;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sombra(gl.VERTEX_SHADER, `
+    attribute vec2 pos; attribute vec2 uv; uniform float lado; varying vec2 vUv;
+    void main() { vUv = uv; gl_Position = vec4(pos.x / lado * 2.0 - 1.0, 1.0 - pos.y / lado * 2.0, 0.0, 1.0); }`));
+  gl.attachShader(prog, sombra(gl.FRAGMENT_SHADER, `
+    precision mediump float; uniform sampler2D tex; varying vec2 vUv;
+    void main() { gl_FragColor = vec4(texture2D(tex, vUv).rgb, 1.0); }`));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const uvs = [], indices = [];
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) uvs.push(i / N, j / N);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1;
+    indices.push(a, b, c, b, d, c);
+  }
+  const bufUv = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufUv);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(uvs), gl.STATIC_DRAW);
+  const locUv = gl.getAttribLocation(prog, 'uv');
+  gl.enableVertexAttribArray(locUv);
+  gl.vertexAttribPointer(locUv, 2, gl.FLOAT, false, 0, 0);
+
+  const bufPos = gl.createBuffer();
+  const locPos = gl.getAttribLocation(prog, 'pos');
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufPos);
+  gl.enableVertexAttribArray(locPos);
+  gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
+
+  const bufIdx = gl.createBuffer();
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, bufIdx);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, textura);   // una vez: no cambia
+  gl.uniform1f(gl.getUniformLocation(prog, 'lado'), T);
+  malla = { bufPos, cuantos: indices.length, pos: new Float32Array((N + 1) * (N + 1) * 2) };
+}
+
+function pintarSuperficie(geometria) {
+  if (!malla) return;
+  if (geometria) {
+    let k = 0;
+    for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) {
+      const [x, y] = parche(i / N, j / N);
+      malla.pos[k++] = x; malla.pos[k++] = y;
+    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, malla.bufPos);
+    gl.bufferData(gl.ARRAY_BUFFER, malla.pos, gl.DYNAMIC_DRAW);
+  }
+  gl.viewport(0, 0, superficie.width, superficie.height);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.drawElements(gl.TRIANGLES, malla.cuantos, gl.UNSIGNED_SHORT, 0);
+}
+
+// --- encima: el borde, la retícula de control y los puntos ---------------------------
+function trazo(pts) {
+  ctx.beginPath();
+  pts.forEach(([x, y], k) => k ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+}
+
+function dibujar() {
+  const escala = lienzo.width / T;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+  ctx.setTransform(escala, 0, 0, escala, 0, 0);
+
+  const borde = [];
+  for (let s = 0; s <= 30; s++) borde.push(parche(s / 30, 0));
+  for (let s = 0; s <= 30; s++) borde.push(parche(1, s / 30));
+  for (let s = 0; s <= 30; s++) borde.push(parche(1 - s / 30, 1));
+  for (let s = 0; s <= 30; s++) borde.push(parche(0, 1 - s / 30));
+  trazo(borde); ctx.closePath();
+  ctx.lineWidth = 5; ctx.strokeStyle = '#fff'; ctx.stroke();
+
+  ctx.setLineDash([2, 6]); ctx.lineWidth = 1; ctx.strokeStyle = '#a8a8a8';
+  for (let j = 0; j < 3; j++) {
+    trazo([0, 1, 2].map(i => P[j * 3 + i])); ctx.stroke();
+    trazo([0, 1, 2].map(i => P[i * 3 + j])); ctx.stroke();
+  }
+  ctx.setLineDash([]);
+  P.forEach(([x, y], k) => {
+    ctx.beginPath();
+    if (ESQUINAS.has(k)) {
+      ctx.arc(x, y, 8, 0, 2 * Math.PI);
+      ctx.fillStyle = '#fff'; ctx.lineWidth = 2.5; ctx.strokeStyle = '#000';
+    } else {
+      ctx.moveTo(x, y - 9); ctx.lineTo(x + 9, y); ctx.lineTo(x, y + 9); ctx.lineTo(x - 9, y); ctx.closePath();
+      ctx.fillStyle = '#000'; ctx.lineWidth = 2; ctx.strokeStyle = '#fff';
+    }
+    ctx.fill(); ctx.stroke();
+  });
+
+  // el rótulo va debajo de la superficie, donde esté, sin salirse del diagrama
+  const abajo = Math.max(...borde.map(p => p[1]));
+  rotulo.style.left = (CX / T * 100) + '%';
+  const alto = rotulo.offsetHeight / lamina.clientWidth * T;
+  rotulo.style.top = (Math.min(abajo + 18, T - alto - 10) / T * 100) + '%';
+  botones.forEach((b, k) => {
+    b.style.left = (P[k][0] / T * 100) + '%';
+    b.style.top = (P[k][1] / T * 100) + '%';
+  });
+}
+
+// --- los puntos se arrastran: un botón por punto, así también van con teclado --------------
+const botones = P.map((_, k) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'punto';
+  b.setAttribute('aria-label', `${TX.puntos[k]}; ${TX.flechas}`);
+  mapa.append(b);
+
+  b.addEventListener('pointerdown', e => {
+    b.setPointerCapture(e.pointerId);
+    b.focus();
+    e.preventDefault();
+  });
+  b.addEventListener('pointermove', e => {
+    if (!b.hasPointerCapture(e.pointerId)) return;
+    const caja = mapa.getBoundingClientRect();   // ya con el zoom del recorrido: la cuenta sigue igual
+    mover(k, (e.clientX - caja.left) / caja.width * T, (e.clientY - caja.top) / caja.height * T);
+  });
+  b.addEventListener('keydown', e => {
+    const paso = e.shiftKey ? 40 : 10;
+    const d = { ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso] }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    mover(k, P[k][0] + d[0], P[k][1] + d[1]);
+  });
+  return b;
+});
+
+// el límite va aquí, para el mouse y para las flechas por igual
+function mover(k, x, y) {
+  const dentro = n => Math.min(T - 20, Math.max(20, n));
+  P[k] = [dentro(x), dentro(y)];
+  cambio();
+}
+
+function cambio() {
+  sucio = true;
+  const movido = P.some((p, k) => p[0] !== ORIGINAL[k][0] || p[1] !== ORIGINAL[k][1]);
+  restablecer.hidden = !movido;
+}
+
+restablecer.addEventListener('click', () => {
+  ORIGINAL.forEach((p, k) => { P[k] = p.slice(); });
+  cambio();
+});
+
+// --- tamaño y bucle ---------------------------------------------------------------------
+// con zoom, las dos capas del centro se dibujan más grandes para que no se vean borrosas
+function medir() {
+  const lado = Math.min(4096, Math.round(mapa.clientWidth * (window.devicePixelRatio || 1) * Math.max(1, zoom)));
+  if (lado && lienzo.width !== lado) {
+    lienzo.width = lienzo.height = superficie.width = superficie.height = lado;
+    sucio = true;
+  }
+}
+new ResizeObserver(medir).observe(mapa);
+medir();
+
+// nada se mueve solo: se dibuja cuando alguien mueve un punto o cambia el tamaño
+function cuadro() {
+  if (sucio) { dibujar(); pintarSuperficie(true); sucio = false; }
+  requestAnimationFrame(cuadro);
+}
+requestAnimationFrame(cuadro);
+
+// --- el recorrido: P lo abre, ← → va de paso en paso, Esc sale --------------------------------
+// vista 0 es la portada, 1 a 9 los pasos, 10 el cierre. La vista va en la dirección (#3), así
+// una recarga en el proyector se queda donde estaba.
+const ULTIMA = DATOS.pasos.length + 1;
+const vista = $('vista');
+const teclas = $('teclas');
+let actual = -1;   // -1: sin presentar
+let temporizador = 0;
+
+// la caja (en unidades del diagrama) que la vista tiene que llenar
+function cajaDe(v) {
+  if (v === 0 || v === ULTIMA) return [0, 0, T, T];
+  const { vertice: [vx, vy], rotulo: [x0, y0, x1, y1] } = DATOS.pasos[v - 1];
+  let a = Math.min(vx - 30, x0) - 70, b = Math.min(vy - 30, y0) - 70;
+  let c = Math.max(vx + 30, x1) + 70, d = Math.max(vy + 30, y1) + 70;
+  const minimo = 600;   // que no se acerque tanto que se pierda dónde está
+  if (c - a < minimo) { const m = (a + c) / 2; a = m - minimo / 2; c = m + minimo / 2; }
+  if (d - b < minimo) { const m = (b + d) / 2; b = m - minimo / 2; d = m + minimo / 2; }
+  return [a, b, c, d];
+}
+
+function encuadrar(animar) {
+  const ancho = escena.clientWidth, alto = escena.clientHeight;
+  const lado = Math.min(ancho, alto);
+  lamina.style.setProperty('--lado', lado + 'px');
+  const [a, b, c, d] = cajaDe(actual);
+  const u = lado / T;   // pixeles por unidad, sin zoom
+  const s = Math.min(ancho * 0.94 / ((c - a) * u), alto * 0.94 / ((d - b) * u), 2.8);
+  const tx = ancho / 2 - s * u * (a + c) / 2;
+  const ty = alto / 2 - s * u * (b + d) / 2;
+  if (!animar) lamina.style.transition = 'none';
+  lamina.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+  if (!animar) { lamina.offsetWidth; lamina.style.transition = ''; }
+  zoom = s;
+  medir();
+}
+
+function el(etiqueta, props = {}, ...hijos) {
+  const e = Object.assign(document.createElement(etiqueta), props);
+  e.append(...hijos);
+  return e;
+}
+function conCodigo(texto) {   // `osc(40)` → <code>
+  const p = el('p', { className: 'que' });
+  texto.split(/`([^`]+)`/).forEach((parte, k) => p.append(k % 2 ? el('code', { textContent: parte }) : parte));
+  return p;
+}
+function bloqueQR(nombre, url, mostrar) {
+  return [el('img', { className: 'qr', src: `qr/${nombre}-${LANG}.svg`, alt: url }),
+          el('p', { className: 'url' }, el('a', { href: url, target: '_blank', rel: 'noopener', textContent: mostrar }))];
+}
+
+function pintarVista() {
+  vista.replaceChildren();
+  if (actual === 0) {
+    vista.append(el('h1', { textContent: 'MiniMapper' }), el('p', { className: 'que', textContent: TX.que }),
+      el('p', { textContent: `${TX.nombre}: ${TX.lema}.` }),
+      el('div', { className: 'ejemplo' }, ...bloqueQR('tour', `${SITIO}tour/?lang=${LANG}`, 'minimapper.ocelotl.cc/tour')));
+  } else if (actual === ULTIMA) {
+    const dl = el('dl', { className: 'alrededor' });
+    pintarAlrededor(dl);
+    vista.append(el('h2', { textContent: TX.otroDia.replace(/:$/, '') }), el('p', { className: 'que', textContent: TX.cargar }),
+      el('div', { className: 'ejemplo' }, dl));
+  } else {
+    const paso = DATOS.pasos[actual - 1];
+    vista.append(el('div', { className: 'cuenta', textContent: `${actual} / ${DATOS.pasos.length}` }),
+      el('div', { className: 'numero', textContent: actual }), el('h2', { textContent: paso.nombre }),
+      el('div', { className: 'renglones' }, ...paso.renglones.map(renglon)));
+    const ejemplo = EJEMPLO_DE_PASO[actual];
+    if (ejemplo) {
+      vista.append(el('div', { className: 'ejemplo' }, el('strong', { textContent: `${TX.ejemplo} ${ejemplo}` }),
+        conCodigo(TX.hacer[ejemplo]),
+        ...bloqueQR(ejemplo, `${SITIO}?example=${ejemplo}&lang=${LANG}`, `minimapper.ocelotl.cc/?example=${ejemplo}`)));
+    } else if (actual === 1) {
+      vista.append(el('div', { className: 'ejemplo' }, ...bloqueQR('app', `${SITIO}?lang=${LANG}`, 'minimapper.ocelotl.cc')));
+    }
+  }
+  const atras = el('button', { type: 'button', textContent: '←', disabled: actual === 0 });
+  atras.setAttribute('aria-label', TX.anterior);
+  atras.addEventListener('click', () => ir(actual - 1));
+  const adelante = el('button', { type: 'button', textContent: '→', disabled: actual === ULTIMA });
+  adelante.setAttribute('aria-label', TX.siguiente);
+  adelante.addEventListener('click', () => ir(actual + 1));
+  // la salida visible: en un teléfono o una tableta no hay Esc
+  const pagina = el('button', { type: 'button', textContent: '≡' });
+  pagina.setAttribute('aria-label', TX.pagina);
+  pagina.addEventListener('click', salir);
+  vista.append(el('nav', {}, atras, adelante, pagina));
+}
+
+function ir(v, animar = true) {
+  v = Math.max(0, Math.min(ULTIMA, v));
+  const entrando = actual < 0;
+  actual = v;
+  document.body.classList.add('presenta');
+  vista.hidden = false;
+  history.replaceState(null, '', '#' + v);
+  pintarVista();
+  encuadrar(animar && !entrando);
+  if (entrando) {
+    teclas.hidden = false;
+    teclas.classList.remove('ido');
+    clearTimeout(temporizador);
+    temporizador = setTimeout(() => teclas.classList.add('ido'), 5000);
+  }
+}
+
+function salir() {
+  actual = -1;
+  zoom = 1;
+  document.body.classList.remove('presenta');
+  vista.hidden = true;
+  teclas.hidden = true;
+  lamina.style.transform = '';
+  lamina.style.removeProperty('--lado');
+  history.replaceState(null, '', '#list');   // que una recarga no vuelva a la presentación
+  medir();
+  sucio = true;
+  scrollTo(0, 0);
+}
+
+$('presentar').addEventListener('click', () => ir(0));
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (actual < 0) {
+    if (e.key === 'p' || e.key === 'P') ir(0);
+    return;
+  }
+  // las flechas sobre un punto lo mueven (ya hicieron preventDefault); aquí sólo llegan las demás
+  const ir_a = { ArrowRight: actual + 1, ArrowDown: actual + 1, PageDown: actual + 1, ' ': actual + 1,
+    ArrowLeft: actual - 1, ArrowUp: actual - 1, PageUp: actual - 1, Home: 0, End: ULTIMA }[e.key];
+  if (ir_a !== undefined) { e.preventDefault(); ir(ir_a); }
+  else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') salir();
+});
+new ResizeObserver(() => { if (actual >= 0) encuadrar(false); }).observe(escena);
+
+// la dirección manda: #3 abre esa vista, #list la página para leer, y sin nada se abre la
+// presentación en una pantalla horizontal (el proyector, una laptop) y la página en una vertical
+// (un teléfono). Al cargar y si alguien la cambia a mano.
+function desdeDireccion(animar) {
+  const v = /^#(\d+)$/.exec(location.hash);
+  if (v) { if (Number(v[1]) !== actual) ir(Number(v[1]), animar); }
+  else if (location.hash === '#list') { if (actual >= 0) salir(); }
+  else if (actual < 0 && matchMedia('(min-aspect-ratio: 1/1)').matches) ir(0, false);
+}
+window.addEventListener('hashchange', () => desdeDireccion(true));
+desdeDireccion(false);
+}
+</script>
+</body>
+</html>

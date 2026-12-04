@@ -9,7 +9,7 @@ SPDX-FileCopyrightText = "2026 Emilio Ocelotl"
 SPDX-License-Identifier = "AGPL-3.0-or-later"
 
 [[annotations]]
-path = ["README*.md", "CHANGELOG*.md", "examples/README*.md", "assets/**"]
+path = ["README*.md", "CHANGELOG*.md", "examples/README*.md", "assets/**", "tour/**/*.svg"]
 precedence = "override"
 SPDX-FileCopyrightText = "2026 Emilio Ocelotl"
 SPDX-License-Identifier = "CC-BY-SA-4.0"
