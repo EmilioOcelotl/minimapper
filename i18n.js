@@ -31,7 +31,7 @@ const TEXTOS = {
   'ejemplos.05':           { es: 'Reaccionar', en: 'React' },
   'ejemplos.paso':         { es: 'paso', en: 'step' },
   'ejemplos.pasos':        { es: 'pasos', en: 'steps' },
-  'ejemplos.diagrama':     { es: 'Los nueve pasos', en: 'The nine steps' },
+  'ejemplos.diagrama':     { es: 'Tour', en: 'Tour' },
   'ejemplos.reemplazar':   { es: 'El ejemplo reemplaza lo que hay en pantalla. ¿Seguir? (Guardar sesión lo conserva en un archivo)', en: 'The example replaces what is on screen. Go on? (Save session keeps it in a file)' },
   'ejemplos.error':        { es: 'No se pudo abrir el ejemplo. Abierta desde un archivo (file://), la página no los alcanza: sírvela o usa minimapper.ocelotl.cc.', en: 'The example could not be opened. Opened from a file (file://), the page cannot reach them: serve it or use minimapper.ocelotl.cc.' },
   'bienvenida.hydra':      { es: 'Funciones de Hydra', en: 'Hydra functions' },

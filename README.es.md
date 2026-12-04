@@ -16,11 +16,11 @@ entre dos proyectores.
 
 > Funciona mejor en **Chrome** o **Firefox**.
 
-## Nueve pasos
+## Tour
 
-![Los nueve pasos de MiniMapper como una forma libre: abre, dibuja, calibra, elige la fuente, cambia la textura, presenta, ajusta en el muro, haz que reaccione, guarda](/assets/img/minimapper-pasos.svg)
+![El tour de MiniMapper como una forma libre: abre, dibuja, calibra, elige la fuente, cambia la textura, presenta, ajusta en el muro, haz que reaccione, guarda](/assets/img/minimapper-pasos.svg)
 
-Los [ejemplos](examples/README.es.md) son sesiones que empiezan en estos pasos.
+Los [ejemplos](examples/README.es.md) son sesiones que empiezan en estos pasos. El [tour](https://minimapper.ocelotl.cc/tour/?lang=es) los recorre uno por uno.
 
 ## Abrirla en tu computadora
 

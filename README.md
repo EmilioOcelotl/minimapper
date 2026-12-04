@@ -17,11 +17,11 @@ to install.
 
 > Works best in **Chrome** or **Firefox**.
 
-## Nine steps
+## Tour
 
-![The nine steps of MiniMapper as a freeform shape: open, draw, calibrate, choose a source, change the texture, open output, adjust on the wall, make it react, save](/assets/img/minimapper-pasos-en.svg)
+![The MiniMapper tour as a freeform shape: open, draw, calibrate, choose a source, change the texture, open output, adjust on the wall, make it react, save](/assets/img/minimapper-pasos-en.svg)
 
-The [examples](examples/) are sessions that start at these steps.
+The [examples](examples/) are sessions that start at these steps. The [tour](https://minimapper.ocelotl.cc/tour/) walks through them one by one.
 
 ## Running it on your computer
 

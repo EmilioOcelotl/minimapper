@@ -80,7 +80,6 @@ ENLACES = {
 
 # cada texto del diagrama en inglés; MISMOS son los que no cambian
 EN = {
-    'NUEVE PASOS': 'NINE STEPS',
     'cada paso es un punto de la forma': 'each step is a point of the shape',
     'el recorrido': 'the path',
     'opcional': 'optional',
@@ -127,7 +126,7 @@ EN = {
         'Works offline once loaded; links still need the network.',
     'diciembre 2026 · AGPL-3.0': 'December 2026 · AGPL-3.0',
 }
-MISMOS = {'MINIMAPPER', 'minimapper.ocelotl.cc', 'osc(40) → osc(10) · CTRL+Enter',
+MISMOS = {'MINIMAPPER', 'TOUR', 'minimapper.ocelotl.cc', 'osc(40) → osc(10) · CTRL+Enter',
           'Giphy', 'Dropbox', 'hydra.ojack.xyz', 'GitHub'}
 
 args = argparse.ArgumentParser(description='El diagrama de los nueve pasos.')
@@ -461,7 +460,7 @@ for x, y, nombre, sub in ESQUIRLAS:
 # --- márgenes ---------------------------------------------------------------------------------
 fin_esquirlas = inicio_titulo = len(partes)
 t(110, 130, 'MINIMAPPER', 38, BLANCO, 'start', 8, 'bold')
-t(110, 168, 'NUEVE PASOS', 20, BLANCO, 'start', 5)
+t(110, 168, 'TOUR', 20, BLANCO, 'start', 5)
 t(110, 206, 'cada paso es un punto de la forma', 17, GRIS)
 fin_titulo = len(partes)
 
@@ -530,7 +529,7 @@ args.salida.mkdir(parents=True, exist_ok=True)
 base = 'minimapper-pasos' if args.lang == 'es' else f'minimapper-pasos-{args.lang}'
 publicado, png = args.salida / f'{base}.svg', args.salida / f'{base}.png'
 # el título del SVG: lo que lee un lector de pantalla, ya que el texto se vuelve trazos
-titulo = f'<title>MiniMapper · {escape(tx("NUEVE PASOS").capitalize())}</title>'
+titulo = f'<title>MiniMapper · {escape(tx("TOUR").capitalize())}</title>'
 en_trazos(partes, publicado, titulo)
 with tempfile.TemporaryDirectory() as tmp:
     svg = Path(tmp, 'pasos.svg')

@@ -2,9 +2,9 @@
 
 # Examples
 
-![The nine steps of MiniMapper as a freeform shape: open, draw, calibrate, choose a source, change the texture, open output, adjust on the wall, make it react, save](../assets/img/minimapper-pasos-en.svg)
+![The MiniMapper tour as a freeform shape: open, draw, calibrate, choose a source, change the texture, open output, adjust on the wall, make it react, save](../assets/img/minimapper-pasos-en.svg)
 
-Five sessions that follow the nine steps of MiniMapper. Each one starts at a step and leaves
+Five sessions that follow the MiniMapper tour. Each one starts at a step and leaves
 something for you to change. To open one, download the `.json` and use **↑ Load session**:
 it replaces what is on screen, so save yours first.
 
