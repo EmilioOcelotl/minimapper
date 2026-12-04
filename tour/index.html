@@ -171,6 +171,11 @@
     letter-spacing: .16em;
   }
   ol.pasos p { margin: 0; color: var(--gris); }
+  /* el ejemplo del paso, como en el panel de la presentación pero sin QR: en la lista se lee en el
+     mismo aparato que lo abre */
+  ol.pasos .ejemplo { margin-top: .8rem; padding-top: .6rem; border-top: 1px solid var(--oscuro); }
+  ol.pasos .ejemplo a { color: var(--blanco); }
+  ol.pasos .ejemplo code { color: var(--blanco); }
   .hueco {
     margin: 2.6rem 0 0;
     padding-top: 1rem;
@@ -526,14 +531,24 @@ $('enlace-app').href = `${SITIO}?lang=${LANG}`;
 $('teclas').textContent = TX.teclas;
 
 // --- la lista, de los mismos datos que el diagrama ------------------------------------
+// Cada ejemplo va en el primer paso que lo usa (2 y 6 tienen el suyo para dos pasos), con su
+// «qué hacer» y el enlace: la lista es lo que se ve en un teléfono, donde no hay presentación.
 const lista = $('pasos');
-DATOS.pasos.forEach(paso => {
+const yaListados = new Set();
+DATOS.pasos.forEach((paso, k) => {
   const li = document.createElement('li');
   if (paso.opcional) li.className = 'opcional';
   const h = document.createElement('h3');
   h.textContent = paso.nombre;
   li.append(h);
   paso.renglones.forEach(r => li.append(renglon(r)));
+  const ejemplo = EJEMPLO_DE_PASO[k + 1];
+  if (ejemplo && !yaListados.has(ejemplo)) {
+    yaListados.add(ejemplo);
+    const a = el('a', { href: `${SITIO}?example=${ejemplo}&lang=${LANG}`, target: '_blank', rel: 'noopener',
+                        textContent: `${TX.ejemplo} ${ejemplo} ↗` });
+    li.append(el('div', { className: 'ejemplo' }, el('p', {}, a), conCodigo(TX.hacer[ejemplo])));
+  }
   lista.append(li);
 });
 function renglon(r) {
