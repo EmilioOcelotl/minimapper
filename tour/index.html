@@ -62,11 +62,14 @@
   /* ajuste óptico: la mono deja espacio de descendentes y la palabra se ve alta junto al círculo */
   button.presentar .palabra { position: relative; top: .12em; }
   button.presentar:hover .palabra { text-decoration: underline; text-underline-offset: 4px; }
+  /* la caja de línea guarda lugar para los descendentes y la P quedaba alta: el aire va arriba.
+     Medido en Chromium con el recuadro en cuatro cuartos de pixel: centrada en promedio (±.6 px
+     por el redondeo), con la misma altura que line-height 1.4 sin relleno. Depende de la mono. */
   button.presentar kbd {
-    font: inherit; font-size: .8em; line-height: 1.4;
+    font: inherit; font-size: .8em; line-height: .85;
     color: var(--gris);
     border: 1px solid var(--oscuro); border-radius: 3px;
-    padding: 0 .45em;
+    padding: .55em .45em 0;
   }
 
   /* --- el diagrama: fondo fijo, centro vivo ------------------------------------------- */
