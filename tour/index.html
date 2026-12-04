@@ -45,15 +45,29 @@
   }
   header p { margin: .7rem 0 0; color: var(--gris); }
   header p.que { color: var(--blanco); max-width: 62ch; }
+  /* el mismo botón redondo de «siguiente» del panel, con la palabra y la tecla al lado */
   button.presentar {
-    margin-top: 1.4rem;
+    margin-top: 1.6rem;
+    display: inline-flex; align-items: center; gap: .75em;
     font: inherit; color: var(--blanco);
-    background: none; border: 1px solid var(--gris); border-radius: 2px;
-    padding: .25em .9em .35em;
+    background: none; border: 0; padding: 0;
     cursor: pointer;
   }
-  button.presentar:hover { border-color: var(--blanco); }
-  button.presentar kbd { font: inherit; color: var(--gris); }
+  button.presentar .circulo {
+    width: 2.6em; height: 2.6em; flex: none;
+    display: grid; place-items: center;
+    border: 1.5px solid var(--blanco); border-radius: 50%;
+  }
+  button.presentar .circulo svg { width: 58%; height: 58%; overflow: visible; }
+  /* ajuste óptico: la mono deja espacio de descendentes y la palabra se ve alta junto al círculo */
+  button.presentar .palabra { position: relative; top: .12em; }
+  button.presentar:hover .palabra { text-decoration: underline; text-underline-offset: 4px; }
+  button.presentar kbd {
+    font: inherit; font-size: .8em; line-height: 1.4;
+    color: var(--gris);
+    border: 1px solid var(--oscuro); border-radius: 3px;
+    padding: 0 .45em;
+  }
 
   /* --- el diagrama: fondo fijo, centro vivo ------------------------------------------- */
   .escena {
@@ -224,14 +238,28 @@
   #vista {
     position: fixed; inset: 0 0 0 auto;
     width: var(--panel);
-    padding: 5vh 2.6vw 4vh;
+    padding: 4vh 2.6vw 3.5vh;
     border-left: 1px dashed var(--oscuro);
-    display: flex; flex-direction: column; gap: 2vh;
+    display: flex; flex-direction: column; gap: 1.6vh;
     font-size: clamp(14px, 2.1vh, 30px);
     overflow-y: auto;
   }
-  #vista .cuenta { color: var(--gris); letter-spacing: .2em; }
-  #vista .numero { font-size: 4.4em; line-height: .9; }
+  /* la órbita: el diagrama en miniatura, los nueve pasos en sus ángulos y el recorrido hecho */
+  #vista .orbita { position: relative; width: min(100%, 16vh); aspect-ratio: 1; flex: none; margin-left: -.4em; }
+  #vista .orbita svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  #vista .orbita .centro {
+    position: absolute; inset: 0;
+    display: grid; place-items: center;
+    font-size: 2.4em; line-height: 1;
+    padding-top: .42em;   /* ajuste óptico, medido: las cifras no tienen descendentes y la mono las deja altas */
+  }
+  #vista .orbita button {
+    position: absolute;
+    width: 20%; aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: 0; border-radius: 50%; padding: 0;
+    background: none; cursor: pointer;
+  }
   #vista h2 { margin: 0; font-size: 1.5em; letter-spacing: .18em; }
   #vista h1 { font-size: 1.9em; }
   #vista p { margin: 0; color: var(--gris); }
@@ -245,16 +273,42 @@
   }
   #vista .ejemplo strong { letter-spacing: .12em; }
   #vista .ejemplo p.que { font-size: 1.1em; }
-  #vista img.qr { width: min(100%, 22vh); image-rendering: pixelated; display: block; }
-  #vista .url { font-size: .8em; word-break: break-all; }
+  #vista img.qr { width: min(100%, 20vh); image-rendering: pixelated; display: block; }
+  #vista .url { font-size: .8em; }
+  #vista .url span { white-space: nowrap; }   /* se corta antes de ?, no en un guion */
   #vista dl.alrededor { grid-template-columns: max-content 1fr; font-size: .85em; }
-  #vista nav { display: flex; gap: 1em; }
+  /* botones redondos, como los círculos del diagrama, con sus mismas marcas: la orilla con punta
+     abierta para avanzar, los renglones de la lista, las esquinas de registro para la pantalla */
+  #vista nav { display: flex; gap: .8em; align-items: center; }
   #vista nav button {
-    font: inherit; font-size: 1.2em; color: var(--blanco);
-    background: none; border: 1px solid var(--oscuro); border-radius: 2px;
-    padding: 0 .7em; cursor: pointer;
+    font: inherit;   /* un botón no hereda la letra, y el tamaño va en em */
+    width: 2.6em; height: 2.6em; flex: none;
+    display: grid; place-items: center;
+    padding: 0;
+    color: var(--blanco);
+    background: none;
+    border: 1.5px solid var(--gris); border-radius: 50%;
+    cursor: pointer;
   }
-  #vista nav button:disabled { color: var(--oscuro); cursor: default; }
+  #vista nav button svg { width: 58%; height: 58%; overflow: visible; }
+  #vista nav button:hover:not(:disabled) { border-color: var(--blanco); }
+  #vista nav button.siguiente { border-color: var(--blanco); }
+  #vista nav button:disabled { color: var(--oscuro); border-color: var(--oscuro); cursor: default; }
+  #vista nav .aparte { margin-left: auto; }
+
+  /* el paso actual, sobre su vértice en el diagrama: el anillo llega una vez y se queda */
+  .marca {
+    position: absolute;
+    width: 4.2%; aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border: max(1.5px, calc(var(--lado, 900px) * .0017)) solid var(--blanco); border-radius: 50%;
+    pointer-events: none;
+  }
+  .marca.llega { animation: llega .9s .45s cubic-bezier(.2, 0, .2, 1) backwards; }
+  @keyframes llega { from { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .marca.llega { animation: none; } }
+  /* el rótulo de cada paso lleva a ese paso */
+  .ir-paso { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; }
   #teclas {
     position: fixed; left: 1.5vw; bottom: 1.5vh; margin: 0;
     color: var(--gris); font-size: clamp(13px, 1.6vh, 22px);
@@ -269,7 +323,7 @@
     body.presenta .escena { inset: 0 0 45vh 0; }
     #vista { inset: auto 0 0 0; width: auto; height: 45vh; border-left: 0; border-top: 1px dashed var(--oscuro);
              padding: 2.5vh 5vw; font-size: clamp(14px, 2vh, 22px); }
-    #vista .numero { font-size: 2.6em; }
+    #vista .orbita { width: 11vh; }
     #teclas { display: none; }   /* en un teléfono no hay flechas: están los botones */
   }
 </style>
@@ -353,7 +407,8 @@ const TEXTOS = {
     pie2: 'Funciona sin red una vez cargada; los enlaces sí la necesitan.',
     fecha: 'diciembre 2026 · AGPL-3.0',
     presentar: 'presentar',
-    teclas: '← → para moverte · Esc para salir',
+    teclas: '← → para moverte · F pantalla completa · Esc para salir',
+    pantalla: 'pantalla completa',
     anterior: 'anterior',
     siguiente: 'siguiente',
     pagina: 'ver como página',
@@ -388,7 +443,8 @@ const TEXTOS = {
     pie2: 'Works offline once loaded; links still need the network.',
     fecha: 'December 2026 · AGPL-3.0',
     presentar: 'present',
-    teclas: '← → to move · Esc to leave',
+    teclas: '← → to move · F full screen · Esc to leave',
+    pantalla: 'full screen',
     anterior: 'previous',
     siguiente: 'next',
     pagina: 'read as a page',
@@ -449,7 +505,6 @@ document.documentElement.lang = LANG;
 document.title = `MiniMapper · ${TX.nombre}`;
 $('que').textContent = TX.que;
 $('lema').textContent = `${TX.nombre}: ${TX.lema}.`;
-$('presentar').innerHTML = `${TX.presentar} <kbd>P</kbd>`;
 $('fondo').alt = TX.alt;
 $('fondo').src = `fondo-${LANG}.svg`;
 $('r-superficie').textContent = TX.superficie;
@@ -771,12 +826,93 @@ function conCodigo(texto) {   // `osc(40)` → <code>
   return p;
 }
 function bloqueQR(nombre, url, mostrar) {
-  return [el('img', { className: 'qr', src: `qr/${nombre}-${LANG}.svg`, alt: url }),
-          el('p', { className: 'url' }, el('a', { href: url, target: '_blank', rel: 'noopener', textContent: mostrar }))];
+  const a = el('a', { href: url, target: '_blank', rel: 'noopener' });
+  mostrar.split(/(?=\?)/).forEach(parte => a.append(el('span', { textContent: parte }), el('wbr')));   // se corta antes de ?
+  return [el('img', { className: 'qr', src: `qr/${nombre}-${LANG}.svg`, alt: url }), el('p', { className: 'url' }, a)];
 }
 
+const SVG = 'http://www.w3.org/2000/svg';
+function svg(viewBox, d, extra = '') {
+  const e = document.createElementNS(SVG, 'svg');
+  e.setAttribute('viewBox', viewBox);
+  e.setAttribute('aria-hidden', 'true');
+  e.innerHTML = `<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>${extra}`;
+  return e;
+}
+const ICONOS = {
+  siguiente: ['M -8 0 H 7 M 1 -6 L 7 0 L 1 6'],
+  anterior: ['M 8 0 H -7 M -1 -6 L -7 0 L -1 6'],
+  pagina: ['M -3 -6 H 8 M -3 0 H 8 M -3 6 H 8',
+    '<g fill="currentColor"><circle cx="-7" cy="-6" r="1.3"/><circle cx="-7" cy="0" r="1.3"/><circle cx="-7" cy="6" r="1.3"/></g>'],
+  pantalla: ['M -8 -3 V -8 H -3 M 3 -8 H 8 V -3 M 8 3 V 8 H 3 M -3 8 H -8 V 3'],
+  ventana: ['M -3 -8 V -3 H -8 M 8 -3 H 3 V -8 M 3 8 V 3 H 8 M -8 3 H -3 V 8'],
+};
+function boton(icono, etiqueta, accion, { clase = '', apagado = false } = {}) {
+  const b = el('button', { type: 'button', className: clase, disabled: apagado });
+  b.setAttribute('aria-label', etiqueta);
+  b.title = etiqueta;
+  b.append(svg('-10 -10 20 20', ...ICONOS[icono]));
+  b.addEventListener('click', accion);
+  return b;
+}
+
+// la órbita: el ángulo de cada paso sale de su vértice, así es el mismo dibujo que el diagrama
+const ANGULOS = DATOS.pasos.map(p => Math.atan2(p.vertice[1] - CY, p.vertice[0] - CX));
+function orbita() {
+  const R = 38;
+  const pt = k => [R * Math.cos(ANGULOS[k]), R * Math.sin(ANGULOS[k])];
+  const hechos = actual === ULTIMA ? DATOS.pasos.length : actual;   // pasos ya recorridos, el actual incluido
+  const f = n => n.toFixed(2);
+  let dentro = `<circle r="${R}" fill="none" stroke="#5a5a5a" stroke-width="1"/>`
+    + `<circle r="${R + 7}" fill="none" stroke="#5a5a5a" stroke-width="1" stroke-dasharray="1 3.5"/>`;
+  ANGULOS.forEach(a => {   // las marcas largas del anillo, una por paso
+    dentro += `<path d="M ${f((R + 9) * Math.cos(a))} ${f((R + 9) * Math.sin(a))} L ${f((R + 14) * Math.cos(a))} ${f((R + 14) * Math.sin(a))}" stroke="#a8a8a8" stroke-width="1"/>`;
+  });
+  if (hechos > 1) {   // el recorrido hecho, de vértice en vértice
+    const camino = Array.from({ length: hechos }, (_, k) => pt(k).map(f).join(' ')).join(' L ');
+    dentro += `<path d="M ${camino}" fill="none" stroke="#fff" stroke-width="1.6"/>`;
+  }
+  if (actual === ULTIMA) {   // el regreso, punteado como en el diagrama: otro día, de 9 a 1
+    const [x9, y9] = pt(DATOS.pasos.length - 1), [x1, y1] = pt(0);
+    dentro += `<path d="M ${f(x9)} ${f(y9)} L ${f(x1)} ${f(y1)}" stroke="#fff" stroke-width="1.6" stroke-dasharray="1 3" stroke-linecap="round"/>`;
+  }
+  ANGULOS.forEach((_, k) => {
+    const [x, y] = pt(k);
+    const n = k + 1;
+    dentro += n === actual
+      ? `<circle cx="${f(x)}" cy="${f(y)}" r="5.5" fill="#fff"/>`
+      : n < hechos || actual === ULTIMA
+        ? `<circle cx="${f(x)}" cy="${f(y)}" r="3.6" fill="#a8a8a8"/>`
+        : `<circle cx="${f(x)}" cy="${f(y)}" r="3.6" fill="#000" stroke="#a8a8a8" stroke-width="1.2"/>`;
+  });
+  const caja = el('div', { className: 'orbita' });
+  const dibujo = document.createElementNS(SVG, 'svg');
+  dibujo.setAttribute('viewBox', '-50 -50 100 100');
+  dibujo.setAttribute('aria-hidden', 'true');
+  dibujo.innerHTML = dentro;
+  caja.append(dibujo, el('div', { className: 'centro', textContent: actual > 0 && actual < ULTIMA ? actual : '' }));
+  DATOS.pasos.forEach((paso, k) => {
+    const [x, y] = pt(k);
+    const b = el('button', { type: 'button' });
+    b.style.left = (50 + x) + '%';
+    b.style.top = (50 + y) + '%';
+    b.setAttribute('aria-label', `${k + 1}. ${paso.nombre}`);
+    if (k + 1 === actual) b.setAttribute('aria-current', 'step');
+    b.addEventListener('click', () => ir(k + 1));
+    caja.append(b);
+  });
+  return caja;
+}
+
+// pantalla completa: F11 falla en Windows, y en el proyector es lo primero que hace falta
+function alternarPantalla() {
+  if (document.fullscreenElement) document.exitFullscreen();
+  else document.documentElement.requestFullscreen?.().catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => { if (actual >= 0) pintarVista(); });
+
 function pintarVista() {
-  vista.replaceChildren();
+  vista.replaceChildren(orbita());
   if (actual === 0) {
     vista.append(el('h1', { textContent: 'MiniMapper' }), el('p', { className: 'que', textContent: TX.que }),
       el('p', { textContent: `${TX.nombre}: ${TX.lema}.` }),
@@ -788,8 +924,7 @@ function pintarVista() {
       el('div', { className: 'ejemplo' }, dl));
   } else {
     const paso = DATOS.pasos[actual - 1];
-    vista.append(el('div', { className: 'cuenta', textContent: `${actual} / ${DATOS.pasos.length}` }),
-      el('div', { className: 'numero', textContent: actual }), el('h2', { textContent: paso.nombre }),
+    vista.append(el('h2', { textContent: paso.nombre }),
       el('div', { className: 'renglones' }, ...paso.renglones.map(renglon)));
     const ejemplo = EJEMPLO_DE_PASO[actual];
     if (ejemplo) {
@@ -800,28 +935,51 @@ function pintarVista() {
       vista.append(el('div', { className: 'ejemplo' }, ...bloqueQR('app', `${SITIO}?lang=${LANG}`, 'minimapper.ocelotl.cc')));
     }
   }
-  const atras = el('button', { type: 'button', textContent: '←', disabled: actual === 0 });
-  atras.setAttribute('aria-label', TX.anterior);
-  atras.addEventListener('click', () => ir(actual - 1));
-  const adelante = el('button', { type: 'button', textContent: '→', disabled: actual === ULTIMA });
-  adelante.setAttribute('aria-label', TX.siguiente);
-  adelante.addEventListener('click', () => ir(actual + 1));
-  // la salida visible: en un teléfono o una tableta no hay Esc
-  const pagina = el('button', { type: 'button', textContent: '≡' });
-  pagina.setAttribute('aria-label', TX.pagina);
-  pagina.addEventListener('click', salir);
-  vista.append(el('nav', {}, atras, adelante, pagina));
+  const nav = el('nav', {},
+    boton('anterior', TX.anterior, () => ir(actual - 1), { apagado: actual === 0 }),
+    boton('siguiente', TX.siguiente, () => ir(actual + 1), { clase: 'siguiente', apagado: actual === ULTIMA }),
+    // la salida visible: en un teléfono o una tableta no hay Esc
+    boton('pagina', TX.pagina, salir, { clase: 'aparte' }));
+  if (document.fullscreenEnabled)
+    nav.append(boton(document.fullscreenElement ? 'ventana' : 'pantalla', TX.pantalla, alternarPantalla));
+  vista.append(nav);
 }
+
+const marca = el('div', { className: 'marca', hidden: true });
+mapa.append(marca);
+function marcar() {
+  const paso = DATOS.pasos[actual - 1];
+  marca.hidden = !paso;
+  if (!paso) return;
+  marca.style.left = (paso.vertice[0] / T * 100) + '%';
+  marca.style.top = (paso.vertice[1] / T * 100) + '%';
+  marca.classList.remove('llega');
+  marca.offsetWidth;   // para que la animación vuelva a empezar
+  marca.classList.add('llega');
+}
+// el rótulo de cada paso, en el diagrama, lleva a ese paso (también desde la página para leer).
+// Debajo de los puntos del centro, que se pueden arrastrar hasta encima de un rótulo.
+DATOS.pasos.forEach((paso, k) => {
+  const [x0, y0, x1, y1] = paso.rotulo;
+  const b = el('button', { type: 'button', className: 'ir-paso', tabIndex: -1 });
+  b.setAttribute('aria-hidden', 'true');   // con teclado están 1–9 y la órbita
+  Object.assign(b.style, { left: x0 / T * 100 + '%', top: y0 / T * 100 + '%',
+    width: (x1 - x0) / T * 100 + '%', height: (y1 - y0) / T * 100 + '%' });
+  b.addEventListener('click', () => ir(k + 1));
+  mapa.insertBefore(b, botones[0]);
+});
 
 function ir(v, animar = true) {
   v = Math.max(0, Math.min(ULTIMA, v));
   const entrando = actual < 0;
+  const mismo = v === actual;
   actual = v;
   document.body.classList.add('presenta');
   vista.hidden = false;
   history.replaceState(null, '', '#' + v);
   pintarVista();
   encuadrar(animar && !entrando);
+  if (!mismo) marcar();
   if (entrando) {
     teclas.hidden = false;
     teclas.classList.remove('ido');
@@ -836,6 +994,7 @@ function salir() {
   document.body.classList.remove('presenta');
   vista.hidden = true;
   teclas.hidden = true;
+  marca.hidden = true;
   lamina.style.transform = '';
   lamina.style.removeProperty('--lado');
   history.replaceState(null, '', '#list');   // que una recarga no vuelva a la presentación
@@ -844,7 +1003,11 @@ function salir() {
   scrollTo(0, 0);
 }
 
-$('presentar').addEventListener('click', () => ir(0));
+const presentar = $('presentar');
+const circulo = el('span', { className: 'circulo' });
+circulo.append(svg('-10 -10 20 20', ...ICONOS.siguiente));
+presentar.append(circulo, el('span', { className: 'palabra', textContent: TX.presentar }), el('kbd', { textContent: 'P' }));
+presentar.addEventListener('click', () => ir(0));
 document.addEventListener('keydown', e => {
   if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
   if (actual < 0) {
@@ -855,7 +1018,12 @@ document.addEventListener('keydown', e => {
   const ir_a = { ArrowRight: actual + 1, ArrowDown: actual + 1, PageDown: actual + 1, ' ': actual + 1,
     ArrowLeft: actual - 1, ArrowUp: actual - 1, PageUp: actual - 1, Home: 0, End: ULTIMA }[e.key];
   if (ir_a !== undefined) { e.preventDefault(); ir(ir_a); }
-  else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') salir();
+  else if (/^[0-9]$/.test(e.key)) ir(Number(e.key));   // 1–9 cada paso, 0 la portada
+  else if (e.key === 'f' || e.key === 'F') alternarPantalla();
+  else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+    if (e.key === 'Escape' && document.fullscreenElement) return;   // ese Esc sólo sale de pantalla completa
+    salir();
+  }
 });
 new ResizeObserver(() => { if (actual >= 0) encuadrar(false); }).observe(escena);
 
